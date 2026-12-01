@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage 2: проверка по задачам</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий чек-лист для команды, спокойный и точный
+   IDEA: карточка оценивания преподавателя: 8 задач, по каждой ответ из нашей колоды
+   PICTURE: полоса из 8 статусов сверху, дальше одна задача на экран
+   COLOUR and TYPE: navy #195176, orange #D9822B, как в колоде; Roboto
+   LAYOUT: шапка со статусами, вкладки 1–8, карточка задачи */
+:root{color-scheme:light dark;--bg:light-dark(#F5F6F8,#0f1a24);--card:light-dark(#fff,#172634);--soft:light-dark(#E9EFF5,#1e3244);--ink:light-dark(#1d2a35,#e8eef4);--mute:light-dark(#5b6873,#9fb3c8);--navy:light-dark(#195176,#7fb6df);--or:#D9822B;--line:light-dark(#d9e1e9,#2b4257);--ok:light-dark(#3E9B6B,#6fcf9b);--warn:light-dark(#C0702A,#f0a868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Roboto,system-ui,sans-serif;overflow-x:clip}
+header{background:#195176;color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 22px}
+header h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.08;text-wrap:balance}
+header p{margin:8px 0 0;opacity:.85;max-width:70ch}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:22px}
+.strip button{border:0;border-radius:12px;padding:10px 8px;min-height:64px;background:rgba(255,255,255,.1);color:#fff;text-align:left;cursor:pointer;font:inherit;font-size:13px;line-height:1.25}
+.strip button b{display:block;font-size:20px}
+.strip button[aria-selected=true]{background:#fff;color:#195176}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.ok{background:#6fcf9b}.dot.warn{background:#f0a868}
+main{max-width:980px;margin:0 auto;padding:clamp(22px,4vw,40px) max(5vw,16px) 60px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px)}
+.task h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.15;color:var(--navy)}
+.badge{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.badge.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+h3{font-size:15px;color:var(--mute);font-weight:500;margin:22px 0 6px}
+.ask{background:var(--soft);border-radius:12px;padding:12px 16px}
+.slide{border-left:4px solid var(--navy);padding:4px 0 4px 14px;margin:10px 0}
+.slide b{color:var(--navy)}
+.q{color:var(--mute);font-style:italic}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.gap{border-left:4px solid var(--or);padding:4px 0 4px 14px;margin:10px 0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.nav button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+@media(max-width:760px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:400px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Stage 2: что просит преподаватель и что у нас уже есть</h1>
+  <p>8 задач с лекционного слайда «Business Model and Strategy». По каждой: где это в нашей колоде Canva, что там написано и чего не хватает. Номера слайдов — по текущей колоде из 34 слайдов.</p>
+  <div class="strip" role="tablist" id="strip"></div>
+</header>
+<main>
+  <article class="task" id="task" aria-live="polite"></article>
+  <div class="nav"><button id="prev">← Назад</button><button id="next">Дальше →</button></div>
+  <p class="note">Итог: 5 из 8 закрыты полностью (1, 2, 3, 7, 8). Пункты 4, 5 и 6 есть на слайдах, но часть данных там — sample data (выдуманные цифры из отчёта Stage 2). Их нужно заменить реальными интервью и реальным fake-door тестом.</p>
+</main>
+<script>
+{
+const T=[
+{n:1,short:'BMC',st:'ok',title:'Develop a Business Model Canvas',ask:'Заполнить Business Model Canvas: все 9 блоков на одном листе.',
+have:[['16','Business Model Canvas','Все 9 блоков. Внизу две плашки: unit economics (€15 − €3 − €0.48 комиссия = €11.52 маржи, LTV €231, max CAC €77) и самое рискованное допущение с тестом («Size advice from reviews is accurate enough»).']],
+gaps:['Блок Cost Structure устарел: там «marketing €600 and support €100 per quarter», нет зарплат команды (6 × €500 с 2028) и подписок (€185/мес). Нужно переписать, чтобы совпадало со слайдами 28–30.','Подпись лекции «Fill & Justify»: к каждому блоку стоит дописать, откуда это известно (опрос n = 38, Store Leads, отзывы Kiwi). Сейчас обоснование есть на других слайдах, но не в самом BMC.']},
+{n:2,short:'Блоки',st:'ok',title:'Define value proposition, customers, channels, activities, resources, partners, revenue model',ask:'Расписать каждый элемент модели отдельно, а не только одной строкой в BMC.',
+have:[['17','Value proposition: stores','Профиль клиента (jobs, pains и gains по рангу) и value map. Главная боль: «A return costs €19; 35% of orders come back». Позиционирование: «Unlike per-order apps, it costs a flat €15 a month».'],
+['18','Value proposition: shoppers','По опросу n = 38: 45% возвратов — размер, 56% заказывают 2+ размера, только 8% знают свои мерки.'],
+['19','Buyer Utility Map','Где именно мы добавляем ценность покупателю, и для каждой метрики — контр-метрика.'],
+['16','Customers, channels, activities, resources, partners','Сегменты: магазины платят, покупатели 18–35 бесплатно. Каналы: app store, личные сообщения владельцам, сообщества продавцов. Партнёры: Shopify, WooCommerce, Tilda, Cloudflare, Supabase, 4 пилотных магазина.'],
+['15','Four functions','Create / deliver / capture / defend и слабое место каждой. Самое слабое — defend: «reviews are public, Kiwi Sizing already exists».'],
+['26','Revenue model','5 вопросов по каждой стороне и 5 вариантов: A — тарифы по заказам (выбран), B — за заказ, C — за совет, D — доля экономии (фаза 2), E — лицензии (отклонён).'],
+['27','Three plans','Standard €15 / Pro €29 / Max €59 в месяц, до 300 / 1 500 / 5 000 заказов.']],
+gaps:['Закрыто, даже с запасом. Отдельного слайда только про каналы и партнёров нет, но они есть в BMC и на слайде 13 (Platform design).']},
+{n:3,short:'Допущения',st:'ok',title:'Validate your assumptions',ask:'Не просто описать модель, а проверить, правда ли то, на чём она держится.',
+have:[['31','Assumptions log','Каждая цифра помечена: Source, Estimate или To test, и написано, как её проверить. Например: «Stores with size data in reviews 30% — To test: audit 100 stores».'],
+['25','Red-flag check','5 «красных флагов» инвестора из лекции 5c, 4 пройдены, 1 «To test».'],
+['24','Stated intent vs behaviour','Сырые 53% «да + скорее да» пересчитаны в 21% по весам Jamieson & Bass, как в лекции 5c.'],
+['32','What Stage 2 changed','Что проверили: цена €15 — частично подтверждена; данные в отзывах — опровергнуто для Instagram-магазинов; аватар — не подтверждён и убран из MVP.']],
+gaps:['Структура проверки есть. Слабость: многие пункты всё ещё «To test», а «Partly confirmed» про цену опирается на синтетический лендинг (см. пункт 5–6).']},
+{n:4,short:'Интервью',st:'warn',title:'Use interviews and customer feedback',ask:'Проверить самые критичные допущения интервью и отзывами реальных клиентов.',
+have:[['20','What store owners say','6 реальных цитат из отзывов на Kiwi Sizing и Shopify Community 2025–2026 со ссылками. Например: «Now we are being charged around $150 per month», «Still getting just as many returns».'],
+['18, 24','Опрос покупателей','Реальный опрос, 36–38 ответов: боли, заказ нескольких размеров, готовность вводить мерки.'],
+['4','Интервью Stage 1','5 интервью: 4 покупателя из 4 стран и 1 продавец маркетплейса.']],
+gaps:['Интервью с владельцами магазинов в Stage 2 — sample data (так и подписано на слайдах 20 и 32). А это платящая сторона: от них зависит, правда ли €15 в месяц.','Что сделать: 3–5 реальных интервью с владельцами небольших онлайн-магазинов одежды (сообщества Shopify, Telegram-чаты продавцов, знакомые). Вопросы: сколько возвратов из-за размера, чем пользуются сейчас, сколько готовы платить.','Расхождение: в таблице модели опрос указан как n = 31, на слайдах — 38. Нужно выбрать верное число.']},
+{n:'5–6',short:'Эксперимент',st:'warn',title:'Run small digital experiments: landing page, online survey or fake-door test',ask:'Провести маленький цифровой эксперимент: лендинг, онлайн-опрос или fake-door, чтобы проверить интерес клиентов.',
+have:[['21','Pricing and demand test','Fake-door лендинг, две версии по 210 посетителей за 14 дней: €15 → 7.6% оставили email, €25 → 4.3%, цель 5%. Вывод: запускаемся по €15.'],
+['23','From SAM to paying stores','Воронка 174k → 597 магазинов, шаг «× 7.6% start a free trial» взят из этого теста.'],
+['18, 24','Онлайн-опрос','Опрос покупателей — это тоже онлайн-эксперимент из списка, и он реальный.']],
+gaps:['Лендинг-тест синтетический: на слайде 21 стоит «Synthetic sample data from the Stage 2 report». А 7.6% из него идёт прямо в SOM и финплан.','Что сделать: запустить реальный fake-door. Страница с ценой €15 и кнопкой «Start free trial», ссылку разослать в сообщества продавцов, собрать хотя бы 100 посещений. Потом заменить 7.6% на настоящую цифру на слайдах 21, 23 и в модели.','Опрос покупателей уже закрывает «online survey» формально, но проверяет сторону, которая не платит.']},
+{n:7,short:'Финплан',st:'ok',title:'Develop a mini financial plan',ask:'Короткий финансовый план: цены, затраты, когда выходим в ноль.',
+have:[['28','Break-even','€21.87 вклада с магазина в месяц; 244 магазина до безубыточности на 3-й год; запас прочности 51%; 93% шанс прибыли в 2029 (20 000 симуляций); чувствительность ±20%.'],
+['27','Three plans','Цены и лимиты тарифов.'],
+['31','Assumptions log','Все входные цифры плана с источником.'],
+['Таблица','Google Sheets: вкладки Inputs и Plan','Все формулы. Комиссия 1.5% + €0.25 как в лекции 5d, зарплата 6 × €500 с 2028, подписки €185/мес.']],
+gaps:['Закрыто.']},
+{n:8,short:'2 года',st:'ok',title:'Prepare a 2-year projection of revenues, costs and profitability',ask:'Прогноз на 2 года: выручка, затраты, прибыль.',
+have:[['29','Two-year financial plan','За 2 года: выручка €81.0k, затраты €91.2k, прибыль −€10.2k; нужно ещё ~€9k денег в 2028. График прибыли по кварталам.'],
+['30','Plan year by year','2027: выручка €12.9k, прибыль −€2.2k. 2028: €68.1k и −€7.9k (начинаем платить команде). 2029 как прогноз: €151.1k и +€52.2k. Плюс разбивка, куда уходят €91k.']],
+gaps:['Закрыто. Честно показан минус за 2 года; преподаватель может спросить, откуда возьмутся €9k (взнос команды, грант, или платить зарплату позже).']}
+];
+const strip=document.getElementById('strip'),box=document.getElementById('task');let cur=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+strip.innerHTML=T.map((t,i)=>`<button role="tab" data-i="${i}"><b>${t.n}</b><span class="dot ${t.st}"></span>${esc(t.short)}</button>`).join('');
+function show(i){cur=i;const t=T[i];
+ for(const b of strip.children)b.setAttribute('aria-selected',+b.dataset.i===i);
+ box.innerHTML=`<h2>${t.n}. ${esc(t.title)}</h2><span class="badge ${t.st}">${t.st==='ok'?'Есть':'Есть частично'}</span>
+ <h3>Что просят</h3><div class="ask">${esc(t.ask)}</div>
+ <h3>Что у нас есть</h3>${t.have.map(h=>`<div class="slide"><b>Слайд ${esc(h[0])} · ${esc(h[1])}</b><br>${esc(h[2])}</div>`).join('')}
+ <h3>${t.st==='ok'?'Замечания':'Чего не хватает'}</h3>${t.gaps.map(g=>`<div class="gap">${esc(g)}</div>`).join('')}`;
+ document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===T.length-1;
+ try{history.replaceState(null,'','#task-'+(i+1))}catch(e){}}
+strip.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+document.getElementById('prev').onclick=()=>cur>0&&show(cur-1);
+document.getElementById('next').onclick=()=>cur<T.length-1&&show(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&cur<T.length-1)show(cur+1);if(e.key==='ArrowLeft'&&cur>0)show(cur-1)});
+const m=/#task-(\d)/.exec(location.hash);show(m?Math.min(T.length-1,+m[1]-1):0);
+}
+</script>
+</body>
+</html>
