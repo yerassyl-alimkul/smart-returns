@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Returns · fewer size returns</title>
+<meta name="description" content="A size widget for small online clothing stores. Shoppers type height and weight and see the size people like them kept.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#195176;--or:#D9822B;--soft:#E9EFF5;--bg:#F5F6F8;--ink:#1d2a35;--mute:#5b6873;--line:#d9e1e9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--navy)}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:16px max(5vw,16px);max-width:1200px;margin:0 auto}
+.logo{font-weight:900;font-size:20px;color:var(--navy)}
+.bar a.cta-s{background:var(--navy);color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;max-width:1200px;margin:0 auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;margin:0 0 16px;color:var(--navy);text-wrap:balance}
+.lead{font-size:clamp(18px,2vw,21px);color:#3a4753;max-width:34ch;margin:0 0 24px}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--or);color:#fff;font:inherit;font-weight:700;font-size:18px;padding:15px 26px;min-height:52px;cursor:pointer}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.small{font-size:14px;color:var(--mute);margin-top:10px}
+.mock{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 40px rgba(25,81,118,.12)}
+.mock .p{display:flex;gap:16px;align-items:center}.mock svg{width:110px;flex:none}
+.mock b{display:block;font-size:18px}.mock .w{margin-top:16px;border:1.5px solid var(--navy);border-radius:12px;padding:14px}
+.mock .row{display:flex;gap:10px;margin:8px 0}.mock .row span{flex:1;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px;color:var(--mute)}
+.mock .res{background:var(--soft);border-radius:10px;padding:12px;margin-top:10px}.mock .res strong{font-size:34px;color:var(--navy);margin-right:8px}
+.band{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1200px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.three h3{margin:0 0 6px;color:var(--navy);font-size:20px}.three p{margin:0;color:#3a4753}
+.price{max-width:1200px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.price h2{font-size:clamp(28px,3.5vw,40px);line-height:1.1;margin:0 0 10px;color:var(--navy)}
+.card{background:#fff;border:2px solid var(--navy);border-radius:18px;padding:26px}
+.amount{font-size:56px;font-weight:900;color:var(--navy);line-height:1}.amount small{font-size:20px;font-weight:500;color:var(--mute)}
+.card ul{padding-left:20px;margin:16px 0 20px}.card li{margin:5px 0}
+footer{max-width:1200px;margin:0 auto;padding:24px max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
+dialog{border:0;border-radius:18px;padding:26px;max-width:480px;width:92vw}
+dialog::backdrop{background:rgba(10,25,40,.55)}
+dialog h2{margin:0 0 6px;color:var(--navy)}
+label{display:block;font-size:14px;color:var(--mute);margin-top:12px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:10px;margin-top:4px;min-height:48px;background:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink);margin-top:14px}.chk input{width:auto;min-height:auto;margin-top:3px}
+.err{color:#B0413E;font-size:14px;min-height:20px;margin-top:6px}
+.x{float:right;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--mute)}
+@media(max-width:820px){.hero,.price{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="bar"><span class="logo">Smart Returns</span><a class="cta-s" href="#pricing">Pricing</a></div>
+
+<section class="hero">
+  <div>
+    <h1>Cut size returns in your clothing store</h1>
+    <p class="lead">A size widget that reads your own reviews. Shoppers type height and weight and see the size people like them kept.</p>
+    <button class="btn" data-cta="hero">Start 14-day free trial</button>
+    <p class="small">For Shopify and WooCommerce stores. Setup in about 10 minutes.</p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="p"><svg viewBox="0 0 200 200"><path d="M60 30 Q100 46 140 30 L178 58 L162 92 L146 84 L146 176 L54 176 L54 84 L38 92 L22 58 Z" fill="#9FB3C8"/></svg><div><b>Cotton Crew Neck Sweater</b>€49</div></div>
+    <div class="w"><b style="color:#195176;font-size:16px">Find your best fit</b>
+      <div class="row"><span>180 cm</span><span>75 kg</span></div>
+      <div class="res"><strong>M</strong>25 of 47 people your height and weight kept size M.</div></div>
+  </div>
+</section>
+
+<section class="band"><div class="three">
+  <div><h3>Fewer size returns</h3><p>Most clothing returns are about size. Each one costs a small store about €19 in shipping, handling and lost margin.</p></div>
+  <div><h3>Advice with a reason</h3><p>Not a bare "M": shoppers see that people of their build kept that size, so they order one size instead of two.</p></div>
+  <div><h3>No fee per order</h3><p>One flat monthly price. A monthly report shows how many returns the widget saved you.</p></div>
+</div></section>
+
+<section class="price" id="pricing">
+  <div><h2>One simple plan for small stores</h2><p>Up to 300 orders a month. Bigger stores get volume plans later.</p></div>
+  <div class="card">
+    <div class="amount"><span id="amt">€15</span> <small>/ month</small></div>
+    <ul><li>Size widget on every product page</li><li>Advice from your own reviews, with the reason</li><li>Monthly "€ saved" report</li><li>14 days free, cancel any time</li></ul>
+    <button class="btn" data-cta="pricing" style="width:100%">Start free trial</button>
+  </div>
+</section>
+
+<footer>Smart Returns is a student project at the University of Messina (course Digital Management for Data Science). This page tests interest before launch. <a href="prototype/">Try the widget demo</a>.</footer>
+
+<dialog id="dlg">
+  <button class="x" aria-label="Close" id="close">×</button>
+  <div id="form-wrap">
+    <h2>We open early access in 2027</h2>
+    <p style="margin:0;color:#3a4753">Leave your details and we'll invite you first. The first stores get it free in exchange for feedback. No payment now.</p>
+    <form id="f" novalidate>
+      <label>Work email<input type="email" id="email" autocomplete="email" required></label>
+      <label>Store website<input type="text" id="store" placeholder="yourstore.com"></label>
+      <label>Platform<select id="platform"><option value="">Choose</option><option>Shopify</option><option>WooCommerce</option><option>Other</option></select></label>
+      <label>Orders a month<select id="orders"><option value="">Choose</option><option>under 100</option><option>100–300</option><option>300–1,500</option><option>over 1,500</option></select></label>
+      <label class="chk"><input type="checkbox" id="ok"> I agree that the Smart Returns student team stores my email to contact me about early access and the course project. Deleted after the course (by June 2027).</label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" type="submit" style="width:100%;margin-top:6px">Get early access</button>
+    </form>
+  </div>
+  <div id="thanks" hidden>
+    <h2>Thank you!</h2>
+    <p>You're on the list. Honest note: Smart Returns is not live yet. This page measures whether store owners want it, for our university project. Nothing was charged.</p>
+    <p><a href="prototype/">See the clickable demo</a></p>
+  </div>
+</dialog>
+
+<script>
+{
+const URL_='https://sffknvpnbrgwmtlcouge.supabase.co/rest/v1/sr_fakedoor_events';
+const KEY='sb_publishable_RjU0hyGQvpZLJIpHoo2ZLA_GNdf5KJ5';
+const q=new URLSearchParams(location.search);
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let sid=store('sr_sid');if(!sid){sid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10));store('sr_sid',sid)}
+let v=q.get('v')==='A'?'A15':q.get('v')==='B'?'B25':store('sr_v');if(v!=='A15'&&v!=='B25')v=Math.random()<.5?'A15':'B25';store('sr_v',v);
+const src=(q.get('src')||q.get('utm_source')||(document.referrer?new URL(document.referrer).hostname:'direct')).slice(0,80);
+document.getElementById('amt').textContent=v==='A15'?'€15':'€25';
+const send=(event,extra={})=>fetch(URL_,{method:'POST',keepalive:true,headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({session_id:sid,variant:v,event,source:src,...extra})}).catch(()=>{});
+if(!store('sr_visit_'+v)){send('visit');store('sr_visit_'+v,'1')}
+const dlg=document.getElementById('dlg');
+document.querySelectorAll('[data-cta]').forEach(b=>b.addEventListener('click',()=>{send('cta_click');dlg.showModal()}));
+document.getElementById('close').onclick=()=>dlg.close();
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
+  const em=document.getElementById('email').value.trim(),err=document.getElementById('err');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent='Please enter a valid email.';return}
+  if(!document.getElementById('ok').checked){err.textContent='Please tick the consent box.';return}
+  err.textContent='';
+  send('signup',{email:em.slice(0,200),store_url:document.getElementById('store').value.trim().slice(0,300)||null,platform:document.getElementById('platform').value||null,orders_band:document.getElementById('orders').value||null});
+  document.getElementById('form-wrap').hidden=true;document.getElementById('thanks').hidden=false});
+}
+</script>
+</body>
+</html>

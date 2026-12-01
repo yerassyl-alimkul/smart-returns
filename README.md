@@ -13,6 +13,9 @@ Team project, Digital Management for Data Science (DM4DS), University of Messina
 | `reports/` | Stage 2 report, project plan, business model document (18 Nov, numbers before team pay and the 1.5% + €0.25 card fee) |
 | `prototype/` | Clickable widget prototype: shopper page, store owner "€ saved" report, usability test session. Open `prototype/index.html` in a browser |
 | `docs/` | Stage 2 checklist: the 8 lecture tasks and where each is covered in the deck |
+| `site/` | Live fake-door landing page (A/B €15 vs €25) with the prototype at `site/prototype/`. Deploy this folder as a static site |
+| `experiments/fake-door/` | Test plan, decision rule, SQL for results, `analyze.py` |
+| `research/interviews/` | Store-owner interview guide, outreach messages (EN / IT / RU), notes and coding template |
 | `proposals/` | Alternative models proposed by teammates (BMC, 3D try-on, ReturnShare) and not adopted |
 
 ## Live sources
@@ -29,6 +32,9 @@ Team project, Digital Management for Data Science (DM4DS), University of Messina
 
 ## Data status
 
-The store-owner interviews and the fake-door landing test (7.6% → trial) in the Stage 2 report are sample data and must be replaced with real results. The shopper survey and the quoted store-owner reviews are real.
+Survey bases: 38 answers, 36 past the screen question, 31 who have returned something (base for the return-reason question).
+
+
+The store-owner interviews and the fake-door landing test (7.6% → trial) in the Stage 2 report are sample data. The real versions are ready to run: `research/interviews/` and `site/` + `experiments/fake-door/` (December 2026). The shopper survey and the quoted store-owner reviews are real.
 
 The prototype uses sample products and 900 generated reviews; no real customers.

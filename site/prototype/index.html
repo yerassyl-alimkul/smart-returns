@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Returns prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm product UI, same navy/orange as the Smart Returns deck
+   IDEA: a small clothing store's product page with our widget living on it
+   PICTURE: the product page + size widget itself, working
+   COLOUR and TYPE: navy #195176, orange #D9822B, card blue #E9EFF5, ground #F5F6F8; Roboto
+   LAYOUT: top switch Shopper / Store owner / Test session; store page first */
+:root{color-scheme:light dark;
+--bg:light-dark(#F5F6F8,#0f1a24);--card:light-dark(#ffffff,#172634);--soft:light-dark(#E9EFF5,#1e3244);
+--ink:light-dark(#1d2a35,#e8eef4);--mute:light-dark(#5b6873,#9fb3c8);--navy:light-dark(#195176,#7fb6df);
+--navyfill:#195176;--or:#D9822B;--line:light-dark(#d9e1e9,#2b4257);--red:light-dark(#B0413E,#e57d7a);--green:light-dark(#3E9B6B,#6fcf9b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:var(--navyfill);color:#fff}
+.brand{font-weight:900;font-size:20px;letter-spacing:-.01em}.brand small{font-weight:400;opacity:.75;font-size:13px;margin-left:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:9px 16px;min-height:44px}
+.tabs button[aria-selected=true]{background:#fff;color:#195176;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+/* store */
+.store{background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.storebar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
+.storebar b{font-size:18px}.storebar nav{display:flex;gap:16px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.cart{margin-left:auto;font-size:14px;background:var(--soft);padding:6px 12px;border-radius:999px}
+.prod{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:clamp(18px,3vw,36px)}
+.pic{background:var(--soft);border-radius:14px;display:grid;place-items:center;aspect-ratio:1/1;position:relative}
+.pic svg{width:78%;height:auto}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumbs button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+.thumbs button[aria-pressed=true]{border-color:var(--navy);font-weight:700}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.price{font-size:22px;font-weight:700;margin-bottom:18px}
+.lbl{font-size:14px;color:var(--mute);margin:14px 0 6px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes button{min-width:56px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:500;position:relative}
+.sizes button[aria-pressed=true]{background:var(--navyfill);color:#fff;border-color:var(--navyfill)}
+.sizes button .tag{position:absolute;top:-9px;right:-6px;background:var(--or);color:#fff;font-size:11px;padding:1px 6px;border-radius:999px;font-weight:700}
+.widget{margin-top:18px;border:1.5px solid var(--navy);border-radius:14px;padding:16px;background:var(--card)}
+.widget .wh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.widget .wh b{color:var(--navy)}.powered{font-size:12px;color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input[type=number]{font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);width:100%;min-height:46px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
+.seg button{flex:1;border:0;background:transparent;padding:10px 6px;min-height:44px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--navy);font-weight:700}
+.go{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:10px;background:var(--navyfill);color:#fff;font-weight:700;font-size:16px}
+.go.alt{background:var(--or)}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;padding:8px 0;min-height:44px;font-size:14px}
+.err{color:var(--red);font-size:14px;margin-top:6px}
+.result{margin-top:14px;background:var(--soft);border-radius:12px;padding:14px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.big strong{font-size:44px;line-height:1;color:var(--navy);font-weight:900}
+.conf{font-size:14px;color:var(--mute)}
+.why{margin:10px 0 0;font-size:15px}
+.why b{color:var(--navy)}
+.zones{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
+.zones svg{width:110px;height:auto}
+.zl{display:grid;gap:8px}
+.z{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:8px;font-size:13px}
+.scale{display:grid;grid-template-columns:repeat(3,1fr);border-radius:999px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.scale span{text-align:center;font-size:12px;padding:3px 0;color:var(--mute)}
+.scale span.on{background:var(--navyfill);color:#fff;font-weight:700}
+.fb{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.fb button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#195176;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:16px;padding:22px;max-width:520px;width:92vw;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,25,40,.5)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.steps div{background:var(--soft);border-radius:10px;padding:10px;font-size:14px}
+.steps b{display:block;color:var(--navy)}
+/* owner */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi strong{display:block;font-size:clamp(26px,3vw,36px);font-weight:900;color:var(--navy);line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,26px);margin-top:16px}
+.panel h2{font-size:22px;margin:0 0 10px;color:var(--navy)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:4px 14px;align-items:center;margin:10px 0}
+.sl input{grid-column:1/-1;width:100%;accent-color:#195176;min-height:30px}
+.sl output{text-align:right;font-weight:700;white-space:nowrap}
+.bar{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);border-radius:999px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mute);font-weight:500}
+td.n{text-align:right;white-space:nowrap}
+/* test */
+.task{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.task .num{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--navy)}
+.task.done .num{background:var(--green);color:#fff}.task.fail .num{background:var(--red);color:#fff}
+.task .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.task .btns button,.small{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+.task .t{font-size:13px;color:var(--mute)}
+.likert{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.likert button{width:46px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.likert button[aria-pressed=true]{background:var(--navyfill);color:#fff}
+textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:10px;font:inherit;font-size:16px;color:inherit}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.prod{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}.task{grid-template-columns:34px minmax(0,1fr)}.task .btns{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:520px){.zones{grid-template-columns:64px minmax(0,1fr)}.zones svg{width:64px}.z{grid-template-columns:44px minmax(0,1fr)}.scale span{font-size:11px}}
+.details{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:var(--mute)}.details li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-right:10px;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Smart Returns<small>clickable prototype · v0.1</small></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-shop" aria-selected="true" data-v="shop">Shopper</button>
+    <button role="tab" id="t-owner" aria-selected="false" data-v="owner">Store owner</button>
+    <button role="tab" id="t-test" aria-selected="false" data-v="test">Test session</button>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- SHOPPER -->
+<section id="v-shop">
+  <div class="store">
+    <div class="storebar"><b>Your Store</b><nav><span>Women</span><span>Men</span><span>New in</span><span>Sale</span></nav><span class="cart" id="cart">Cart · 0</span></div>
+    <div class="prod">
+      <div>
+        <div class="pic" id="pic"></div>
+        <div class="thumbs" id="prods"></div>
+        <ul class="details" id="det"></ul>
+      </div>
+      <div>
+        <h1 id="pname"></h1>
+        <div class="price" id="pprice"></div>
+        <div class="lbl">Size</div>
+        <div class="sizes" id="sizes"></div>
+        <div class="widget" id="widget">
+          <div class="wh"><b>Find your best fit</b><span class="powered">by Smart Returns</span></div>
+          <div class="row">
+            <label class="f">Height (cm)<input type="number" id="h" inputmode="numeric" min="140" max="210" placeholder="e.g. 178"></label>
+            <label class="f">Weight (kg)<input type="number" id="w" inputmode="numeric" min="40" max="160" placeholder="e.g. 72"></label>
+          </div>
+          <div class="lbl" style="margin-top:12px">How do you like clothes to fit?</div>
+          <div class="seg" id="pref">
+            <button data-p="tight" aria-pressed="false">Close</button>
+            <button data-p="regular" aria-pressed="true">Regular</button>
+            <button data-p="loose" aria-pressed="false">Relaxed</button>
+          </div>
+          <button class="link" id="openMeas">Add chest / waist / hips (optional) · how to measure</button>
+          <div id="meas" hidden>
+            <div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+              <label class="f">Chest (cm)<input type="number" id="mc" inputmode="numeric"></label>
+              <label class="f">Waist (cm)<input type="number" id="mw" inputmode="numeric"></label>
+              <label class="f">Hips (cm)<input type="number" id="mh" inputmode="numeric"></label>
+            </div>
+          </div>
+          <div class="err" id="err" role="alert"></div>
+          <button class="go" id="find">Show my size</button>
+          <div class="result" id="res" hidden aria-live="polite">
+            <div class="big"><strong id="rsize"></strong><span class="conf" id="rconf"></span></div>
+            <p class="why" id="rwhy"></p>
+            <button class="link" id="showZones">How it fits: chest, waist, hips</button>
+            <div class="zones" id="zones" hidden>
+              <svg viewBox="0 0 100 200" aria-hidden="true"><circle cx="50" cy="20" r="14" fill="#9FB3C8"/><path d="M28 42 Q50 34 72 42 L78 98 Q50 106 22 98 Z" fill="#C9D5E2"/><path d="M26 98 Q50 108 74 98 L70 188 L54 188 L50 128 L46 188 L30 188 Z" fill="#9FB3C8"/><line x1="18" y1="56" x2="82" y2="56" stroke="#D9822B" stroke-width="3"/><line x1="20" y1="86" x2="80" y2="86" stroke="#D9822B" stroke-width="3"/><line x1="22" y1="108" x2="78" y2="108" stroke="#D9822B" stroke-width="3"/></svg>
+              <div class="zl" id="zl"></div>
+            </div>
+            <button class="go alt" id="add">Add size to cart</button>
+            <div class="fb" id="fb" hidden><span>After delivery: did it fit?</span><button data-f="tight">Too tight</button><button data-f="right">Just right</button><button data-f="loose">Too loose</button></div>
+          </div>
+        </div>
+        <p class="note">Free returns within 30 days.</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sample store, sizes and 900 sample reviews made for testing; no real customers.</p>
+</section>
+
+<!-- OWNER -->
+<section id="v-owner" hidden>
+  <h1 style="color:var(--navy)">Your monthly “€ saved” report</h1>
+  <p class="note" style="margin-bottom:16px">Move the sliders to your store's numbers. Formula: orders × widget use × return rate × size share × returns avoided × €19.</p>
+  <div class="kpis">
+    <div class="kpi"><strong id="k1"></strong><span>saved this month</span></div>
+    <div class="kpi"><strong id="k2"></strong><span>returns avoided</span></div>
+    <div class="kpi"><strong id="k3"></strong><span>your plan</span></div>
+    <div class="kpi"><strong id="k4"></strong><span>saved per € paid</span></div>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h2>Your store</h2>
+      <div id="sliders"></div>
+    </div>
+    <div class="panel">
+      <h2>This prototype session</h2>
+      <table><tbody id="sess"></tbody></table>
+      <div class="lbl">Saved vs plan price (full bar = 4× the price)</div>
+      <div class="bar"><i id="pbar"></i></div>
+      <p class="note" id="pnote"></p>
+    </div>
+  </div>
+  <p class="note">Defaults are the plan assumptions (150 orders, 35% return rate, 45% size returns, 20% avoided, €19 a return); avoided returns are untested until the Stage 3 A/B test.</p>
+</section>
+
+<!-- TEST -->
+<section id="v-test" hidden>
+  <h1 style="color:var(--navy)">Usability test session</h1>
+  <p class="note" style="margin-bottom:12px">For the moderator. Hand the tester the Shopper tab, read each task aloud, press Start. Tasks tick themselves when the tester does them; press “Gave up” if they stop.</p>
+  <div class="panel">
+    <div class="row" style="grid-template-columns:minmax(0,1fr) auto auto;align-items:end">
+      <label class="f">Tester code (no names)<input type="text" id="tid" style="font-size:16px;padding:11px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);min-height:46px" placeholder="e.g. T03"></label>
+      <button class="small" id="newT">New tester</button>
+      <button class="small" id="copyAll">Copy all results</button>
+    </div>
+    <div id="tasks"></div>
+    <div class="lbl">How easy was it to find your size? (1 very hard – 5 very easy)</div>
+    <div class="likert" id="ease"></div>
+    <div class="lbl">Would you trust this size enough to order only one? (1 no – 5 yes)</div>
+    <div class="likert" id="trust"></div>
+    <div class="lbl">What was confusing? (notes)</div>
+    <textarea id="notes"></textarea>
+    <button class="go" id="saveT">Save this tester</button>
+  </div>
+  <div class="panel">
+    <h2>Saved testers <span class="note" id="tcount"></span></h2>
+    <div class="scroll"><table><thead><tr><th>Tester</th><th style="text-align:right">Tasks done</th><th style="text-align:right">Avg time</th><th style="text-align:right">Ease</th><th style="text-align:right">Trust</th><th>Notes</th></tr></thead><tbody id="tlog"></tbody></table></div>
+    <p class="note">Results stay in this browser only. Copy them into the team sheet after each session. Goal: 5+ testers who are not classmates.</p>
+  </div>
+</section>
+</main>
+
+<dialog id="howto">
+  <h2 style="margin:0;color:var(--navy)">How to measure</h2>
+  <div class="steps"><div><b>Chest</b>Tape round the fullest part, under the arms.</div><div><b>Waist</b>Round the narrowest part, above the belly button.</div><div><b>Hips</b>Round the widest part, feet together.</div></div>
+  <p class="note">No tape? Skip it: height and weight are enough.</p>
+  <button class="go" id="closeHow">Got it</button>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rnd=(()=>{let a=20271;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const body=(h,w)=>({c:.29*h+.6*w,w:.25*h+.7*w-15,hp:.3*h+.55*w+3});
+const PRODUCTS=[
+ {id:'sweater',name:'Cotton Crew Neck Sweater',price:49,color:'#9FB3C8',shape:'top',
+  det:['Regular fit, soft cotton knit','Model is 183 cm and wears M','Machine wash at 30°'],sizes:['XS','S','M','L','XL'],chart:{c:[86,92,99,106,114],w:[78,84,91,98,106],hp:[88,94,101,108,116]}},
+ {id:'jeans',name:'Slim Straight Jeans',price:59,color:'#4c6f91',shape:'pants',
+  det:['Slim straight leg, mid rise','Size = waist in inches','98% cotton, 2% elastane'],sizes:['28','30','32','34','36'],chart:{c:[90,95,100,105,110],w:[73,78,83,88,94],hp:[92,97,102,107,112]}},
+ {id:'shirt',name:'Linen Overshirt',price:65,color:'#E8A15A',shape:'top',
+  det:['Relaxed, boxy fit','Model is 178 cm and wears M','100% linen'],sizes:['S','M','L','XL'],chart:{c:[96,104,112,120],w:[92,100,108,116],hp:[98,106,114,122]}}
+];
+const zoneKey={top:'c',pants:'w'};
+const bestIdx=(p,b)=>{const k=zoneKey[p.shape];const arr=p.chart[k];let best=0,d=1e9;arr.forEach((g,i)=>{const e=g-b[k];const s=Math.abs(e-4);if(s<d){d=s;best=i}});return best};
+// sample reviews: height, weight, size bought, kept, fit feedback
+PRODUCTS.forEach(p=>{p.rev=[];for(let i=0;i<300;i++){const h=Math.round(171+gauss()*9);const bmi=23.4+gauss()*2.8;const w=Math.round(bmi*(h/100)**2);
+ const bi=bestIdx(p,body(h,w));let s=bi;const r=rnd();if(r<.22)s=bi+1;else if(r<.36)s=bi-1;s=Math.max(0,Math.min(p.sizes.length-1,s));
+ const kept=s===bi?rnd()<.9:rnd()<.3;const fit=s<bi?'tight':s>bi?'loose':'right';p.rev.push({h,w,s,kept,fit})}});
+
+const S={prod:0,size:null,pref:'regular',cart:0,advice:null,ev:[]};
+const log=(e,x={})=>{S.ev.push({e,t:Date.now(),...x});checkTasks(e,x)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),2200)};
+
+function drawPic(p){
+ const top=`<svg viewBox="0 0 200 200" aria-label="${esc(p.name)}"><ellipse cx="100" cy="186" rx="70" ry="8" fill="rgba(0,0,0,.08)"/><path d="M60 30 Q100 46 140 30 L178 58 L162 92 L146 84 L146 176 L54 176 L54 84 L38 92 L22 58 Z" fill="${p.color}"/><path d="M80 30 Q100 50 120 30" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="4"/><path d="M54 84 L54 176 L72 176 L72 90 Z" fill="rgba(0,0,0,.07)"/><line x1="54" y1="164" x2="146" y2="164" stroke="rgba(0,0,0,.12)" stroke-width="4"/></svg>`;
+ const pants=`<svg viewBox="0 0 200 200" aria-label="${esc(p.name)}"><ellipse cx="100" cy="190" rx="66" ry="7" fill="rgba(0,0,0,.08)"/><path d="M58 18 L142 18 L150 184 L112 184 L100 70 L88 184 L50 184 Z" fill="${p.color}"/><rect x="58" y="18" width="84" height="12" fill="rgba(0,0,0,.15)"/><path d="M100 30 L100 66" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M66 36 Q76 48 92 38" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/></svg>`;
+ $('#pic').innerHTML=p.shape==='top'?top:pants}
+
+function renderProduct(){
+ const p=PRODUCTS[S.prod];drawPic(p);$('#pname').textContent=p.name;$('#pprice').textContent='€'+p.price;
+ $('#prods').innerHTML=PRODUCTS.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===S.prod}">${esc(q.name.split(' ').slice(-1)[0])}</button>`).join('');
+ $('#det').innerHTML=p.det.map(d=>`<li>${esc(d)}</li>`).join('');renderSizes();$('#res').hidden=true;S.advice=null}
+function renderSizes(){const p=PRODUCTS[S.prod];
+ $('#sizes').innerHTML=p.sizes.map((s,i)=>`<button data-s="${i}" aria-pressed="${S.size===i}">${esc(s)}${S.advice&&S.advice.i===i?'<span class="tag">Fit</span>':''}</button>`).join('')}
+
+function advise(h,w,meas){
+ const p=PRODUCTS[S.prod];const near=p.rev.filter(r=>Math.abs(r.h-h)<=5&&Math.abs(r.w-w)<=6);
+ const keptBy=p.sizes.map(()=>0),boughtBy=p.sizes.map(()=>0);near.forEach(r=>{boughtBy[r.s]++;if(r.kept)keptBy[r.s]++});
+ let b=body(h,w);if(meas.c)b.c=meas.c;if(meas.w)b.w=meas.w;if(meas.hp)b.hp=meas.hp;
+ let i;const nk=keptBy.reduce((a,x)=>a+x,0);
+ if(nk>=8&&!(meas.c||meas.w||meas.hp)){i=keptBy.indexOf(Math.max(...keptBy))}else{i=bestIdx(p,b)}
+ if(S.pref==='tight'&&i>0){const k=zoneKey[p.shape];if(p.chart[k][i-1]-b[k]>=1)i--}
+ if(S.pref==='loose'&&i<p.sizes.length-1){const k=zoneKey[p.shape];if(p.chart[k][i]-b[k]<9)i++}
+ const share=near.length?keptBy[i]/near.length:0;const conf=near.length>=8?(share>=.55?'High':share>=.35?'Medium':'Low'):null;
+ const zones=['c','w','hp'].map(k=>{const e=p.chart[k][i]-b[k];return{k,v:e<0?0:e>10?2:1}});
+ return{fr:nk>=8&&!(meas.c||meas.w||meas.hp),i,size:p.sizes[i],n:near.length,kept:keptBy[i],bought:boughtBy[i],conf,zones,h,w,meas:!!(meas.c||meas.w||meas.hp)}}
+
+function showAdvice(){
+ const h=+$('#h').value,w=+$('#w').value;$('#err').textContent='';
+ if(!h||!w){$('#err').textContent='Please enter your height and weight.';return}
+ if(h<140||h>210||w<40||w>160){$('#err').textContent='Height 140–210 cm and weight 40–160 kg, please.';return}
+ const a=advise(h,w,{c:+$('#mc').value||0,w:+$('#mw').value||0,hp:+$('#mh').value||0});S.advice=a;
+ $('#rsize').textContent=a.size;
+ $('#rconf').textContent=a.fr?`${a.conf} confidence`:a.meas?'from your measurements and the size chart':'from the size chart';
+ $('#rwhy').innerHTML=a.fr?`<b>${a.kept} of ${a.n}</b> people about <b>${h} cm / ${w} kg</b> who bought it kept size <b>${esc(a.size)}</b>.`+(S.pref!=='regular'?` Adjusted for a ${S.pref==='tight'?'close':'relaxed'} fit.`:''):`Few reviews from people your build, so we used the size chart${a.meas?' and your measurements':''}.`;
+ const names={c:'Chest',w:'Waist',hp:'Hips'};
+ $('#zl').innerHTML=a.zones.map(z=>`<div class="z"><span>${names[z.k]}</span><div class="scale"><span class="${z.v===0?'on':''}">Tight</span><span class="${z.v===1?'on':''}">Regular</span><span class="${z.v===2?'on':''}">Loose</span></div></div>`).join('');
+ $('#res').hidden=false;$('#fb').hidden=true;renderSizes();log('result',{size:a.size,pref:S.pref,prod:PRODUCTS[S.prod].id});
+ try{localStorage.setItem('sr-hw',JSON.stringify({h,w}))}catch(e){}}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.v){for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b===t);for(const v of['shop','owner','test'])$('#v-'+v).hidden=v!==t.dataset.v;if(t.dataset.v==='owner')renderOwner();if(t.dataset.v==='test')renderTest();return}
+ if(t.dataset.i){S.prod=+t.dataset.i;S.size=null;renderProduct();log('product',{prod:PRODUCTS[S.prod].id});return}
+ if(t.dataset.s){S.size=+t.dataset.s;renderSizes();return}
+ if(t.dataset.p){S.pref=t.dataset.p;for(const b of document.querySelectorAll('#pref button'))b.setAttribute('aria-pressed',b===t);log('pref',{pref:S.pref});if(S.advice)showAdvice();return}
+ if(t.dataset.f){toast('Thanks! Your answer makes the next advice better.');log('feedback',{f:t.dataset.f});$('#fb').hidden=true;return}
+});
+$('#find').onclick=showAdvice;
+['#h','#w'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')showAdvice()}));
+$('#openMeas').onclick=()=>{$('#meas').hidden=false;$('#howto').showModal();log('measure_help')};
+$('#closeHow').onclick=()=>$('#howto').close();
+$('#showZones').onclick=()=>{const z=$('#zones');z.hidden=!z.hidden;if(!z.hidden)log('zones')};
+$('#add').onclick=()=>{if(!S.advice)return;S.size=S.advice.i;S.cart++;$('#cart').textContent='Cart · '+S.cart;renderSizes();$('#fb').hidden=false;toast(`Added size ${S.advice.size} to cart`);log('add',{size:S.advice.size,match:true})};
+try{const v=JSON.parse(localStorage.getItem('sr-hw')||'null');if(v){$('#h').value=v.h;$('#w').value=v.w}}catch(e){}
+renderProduct();
+
+/* owner */
+const SL=[{k:'orders',l:'Orders a month',min:50,max:5000,step:50,v:150,f:v=>v},
+ {k:'use',l:'Shoppers who use the widget',min:5,max:80,step:5,v:30,f:v=>v+'%'},
+ {k:'ret',l:'Return rate',min:10,max:60,step:1,v:35,f:v=>v+'%'},
+ {k:'size',l:'Returns caused by size',min:20,max:80,step:1,v:45,f:v=>v+'%'},
+ {k:'avoid',l:'Size returns avoided (to test)',min:5,max:50,step:1,v:20,f:v=>v+'%'},
+ {k:'loss',l:'Loss per return',min:5,max:40,step:1,v:19,f:v=>'€'+v}];
+$('#sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="s-${s.k}">${s.l}</label><output id="o-${s.k}"></output><input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.v}"></div>`).join('');
+SL.forEach(s=>$('#s-'+s.k).addEventListener('input',renderOwner));
+function plan(o){return o<=300?['Standard',15]:o<=1500?['Pro',29]:['Max',59]}
+function renderOwner(){
+ const v={};SL.forEach(s=>{v[s.k]=+$('#s-'+s.k).value;$('#o-'+s.k).textContent=s.f(v[s.k])});
+ const avoided=v.orders*v.use/100*v.ret/100*v.size/100*v.avoid/100,saved=avoided*v.loss,[pn,pp]=plan(v.orders);
+ $('#k1').textContent='€'+Math.round(saved).toLocaleString('en');$('#k2').textContent=avoided.toFixed(1);$('#k3').textContent=`${pn} €${pp}`;$('#k4').textContent='€'+(saved/pp).toFixed(1);
+ $('#pbar').style.width=Math.min(100,saved/(pp*4)*100)+'%';
+ $('#pnote').textContent=saved>=pp?`The plan pays for itself ${(saved/pp).toFixed(1)}× over.`:`Below the plan price: at these numbers the store saves less than it pays.`;
+ const c=n=>S.ev.filter(x=>x.e===n).length;
+ $('#sess').innerHTML=[['Size advices shown',c('result')],['Added the advised size',c('add')],['Opened fit by zone',c('zones')],['Fit feedback given',c('feedback')]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')}
+
+/* test session */
+const TASKS=[
+ {txt:'Find your size for the sweater using only height and weight.',ev:'result',ok:x=>x.prod==='sweater'},
+ {txt:'Tell me in your words why the widget picked that size.',ev:null},
+ {txt:'Check how the sweater would fit at the waist.',ev:'zones'},
+ {txt:'Change to a relaxed fit and see if the size changes.',ev:'pref',ok:x=>x.pref==='loose'},
+ {txt:'Add the advised size to the cart.',ev:'add'},
+ {txt:'Switch to the jeans and get a size there too.',ev:'result',ok:x=>x.prod==='jeans'}];
+let T;const freshT=()=>({id:'',tasks:TASKS.map(()=>({st:'todo',t0:0,ms:0})),ease:0,trust:0,notes:''});T=freshT();
+function load(){try{return JSON.parse(localStorage.getItem('sr-tests')||'[]')}catch(e){return[]}}
+function store(a){try{localStorage.setItem('sr-tests',JSON.stringify(a))}catch(e){toast('Could not save in this browser: copy results now.')}}
+function checkTasks(e,x){if(!T)return;TASKS.forEach((k,i)=>{const s=T.tasks[i];if(s.st==='run'&&k.ev===e&&(!k.ok||k.ok(x))){s.st='done';s.ms=Date.now()-s.t0;renderTest();toast(`Task ${i+1} done`)}})}
+function renderTest(){
+ $('#tasks').innerHTML=TASKS.map((k,i)=>{const s=T.tasks[i];return`<div class="task ${s.st==='done'?'done':s.st==='fail'?'fail':''}"><div class="num">${i+1}</div><div>${esc(k.txt)}<div class="t">${s.st==='run'?'running…':s.st==='done'?'done in '+(s.ms/1000).toFixed(0)+' s':s.st==='fail'?'gave up after '+(s.ms/1000).toFixed(0)+' s':k.ev?'ticks itself':'moderator marks it'}</div></div><div class="btns"><button data-ts="${i}">${s.st==='run'?'Restart':'Start'}</button>${k.ev?'':`<button data-td="${i}">Done</button>`}<button data-tf="${i}">Gave up</button></div></div>`}).join('');
+ for(const id of['ease','trust'])$('#'+id).innerHTML=[1,2,3,4,5].map(n=>`<button data-l="${id}" data-n="${n}" aria-pressed="${T[id]===n}">${n}</button>`).join('');
+ const all=load();$('#tcount').textContent=`· ${all.length} saved`;
+ $('#tlog').innerHTML=all.length?all.map(r=>{const d=r.tasks.filter(t=>t.st==='done');const avg=d.length?Math.round(d.reduce((a,t)=>a+t.ms,0)/d.length/1000)+' s':'–';return`<tr><td>${esc(r.id||'–')}</td><td class="n">${d.length}/${TASKS.length}</td><td class="n">${avg}</td><td class="n">${r.ease||'–'}</td><td class="n">${r.trust||'–'}</td><td>${esc(r.notes||'')}</td></tr>`}).join(''):'<tr><td colspan="6" class="note">No testers yet.</td></tr>'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ts){const s=T.tasks[+b.dataset.ts];s.st='run';s.t0=Date.now();renderTest()}
+ if(b.dataset.td){const s=T.tasks[+b.dataset.td];s.st='done';s.ms=s.t0?Date.now()-s.t0:0;renderTest()}
+ if(b.dataset.tf){const s=T.tasks[+b.dataset.tf];s.st='fail';s.ms=s.t0?Date.now()-s.t0:0;renderTest()}
+ if(b.dataset.l){T[b.dataset.l]=+b.dataset.n;renderTest()}});
+$('#saveT').onclick=()=>{T.id=$('#tid').value.trim();T.notes=$('#notes').value.trim();if(!T.id){toast('Add a tester code first');return}const a=load();a.push(T);store(a);T=freshT();$('#tid').value='';$('#notes').value='';renderTest();toast('Tester saved')};
+$('#newT').onclick=()=>{T=freshT();$('#tid').value='';$('#notes').value='';renderTest()};
+$('#copyAll').onclick=async()=>{const a=load();const rows=[['tester',...TASKS.map((_,i)=>'task'+(i+1)+'_s'),'ease','trust','notes']].concat(a.map(r=>[r.id,...r.tasks.map(t=>t.st==='done'?(t.ms/1000).toFixed(0):t.st),r.ease,r.trust,(r.notes||'').replace(/\t|\n/g,' ')]));
+ try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));toast('Copied: paste into the team sheet')}catch(err){toast('Copy blocked: select the table and copy by hand')}};
+}
+</script>
+</body>
+</html>
