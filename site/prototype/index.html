@@ -114,6 +114,26 @@ textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--
 .details{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:var(--mute)}.details li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-right:10px;vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 [hidden]{display:none!important}
+
+/* 3D fitting room */
+.vtog{display:flex;gap:6px;margin-bottom:10px}
+.vtog button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px}
+.vtog button[aria-pressed=true]{background:var(--navyfill);border-color:var(--navyfill);color:#fff;font-weight:700}
+.fit3d{position:relative;aspect-ratio:4/5;max-height:78vh;width:100%;border-radius:14px;overflow:hidden;background:radial-gradient(110% 70% at 50% 30%,light-dark(#ffffff,#2a4258) 0%,var(--soft) 70%)}
+.stage{position:absolute;inset:0}.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
+.fit-top{position:absolute;left:14px;top:12px;right:14px;display:flex;flex-direction:column;pointer-events:none}
+.fit-top b{font-size:18px;color:var(--navy)}.fit-top span{font-size:13px;color:var(--mute)}
+.fit-busy{position:absolute;inset:auto 0 50% 0;text-align:center;font-size:14px;color:var(--mute)}
+.fit-legend{position:absolute;right:12px;top:58px;display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.fit-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fit-bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.seg.sm{margin:0;background:var(--card)}.seg.sm button{min-height:40px;padding:6px 10px;font-size:13px}
+.skins{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:6px 8px}
+.skins button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;padding:0}
+.skins button[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--card) inset}
+.chip{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:6px 14px;font-size:13px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+@media(max-width:600px){.fit3d{aspect-ratio:3/4}.fit-bar{gap:6px}.seg.sm button{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -133,7 +153,21 @@ textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--
     <div class="storebar"><b>Your Store</b><nav><span>Women</span><span>Men</span><span>New in</span><span>Sale</span></nav><span class="cart" id="cart">Cart · 0</span></div>
     <div class="prod">
       <div>
-        <div class="pic" id="pic"></div>
+        <div class="vtog" id="vtog"><button data-vw="try" aria-pressed="true">On you · 3D</button><button data-vw="photo" aria-pressed="false">Product photo</button></div>
+        <div class="pic" id="pic" hidden></div>
+        <div class="fit3d" id="fit3d">
+          <div class="stage" id="fitStage"></div>
+          <div class="fit-top"><b id="fitTitle">Your avatar</b><span id="fitSub">Enter your height and weight to shape it to you</span></div>
+          <div class="fit-busy" id="fitBusy">Building your avatar…</div>
+          <div class="fit-legend" id="fitLegend" hidden><span><i style="background:#d8453c"></i>Tight</span><span><i style="background:#e8a15a"></i>Snug</span><span><i style="background:#3e9b6b"></i>Good</span><span><i style="background:#4f86c6"></i>Loose</span></div>
+          <div class="fit-bar">
+            <div class="seg sm" id="sex"><button data-sex="f" aria-pressed="true">Woman</button><button data-sex="m" aria-pressed="false">Man</button></div>
+            <div class="skins" id="skins" aria-label="Skin tone"><button data-skin="light" aria-label="Light skin" aria-pressed="false" style="background:#f1cfb6"></button><button data-skin="medium" aria-label="Medium skin" aria-pressed="true" style="background:#d6a280"></button><button data-skin="tan" aria-label="Tan skin" aria-pressed="false" style="background:#b07a55"></button><button data-skin="deep" aria-label="Deep skin" aria-pressed="false" style="background:#6e4630"></button></div>
+            <div class="seg sm" id="views"><button data-rot="0">Front</button><button data-rot="90">Side</button><button data-rot="180">Back</button></div>
+            <button class="chip" id="fitMap" aria-pressed="false">Fit map</button>
+          </div>
+          <noscript><p class="fit-top">3D needs JavaScript and WebGL.</p></noscript>
+        </div>
         <div class="thumbs" id="prods"></div>
         <ul class="details" id="det"></ul>
       </div>
@@ -167,9 +201,8 @@ textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--
           <div class="result" id="res" hidden aria-live="polite">
             <div class="big"><strong id="rsize"></strong><span class="conf" id="rconf"></span></div>
             <p class="why" id="rwhy"></p>
-            <button class="link" id="showZones">How it fits: chest, waist, hips</button>
+            <button class="link" id="showZones">How it fits: chest, waist, hips (also shown on the 3D avatar)</button>
             <div class="zones" id="zones" hidden>
-              <svg viewBox="0 0 100 200" aria-hidden="true"><circle cx="50" cy="20" r="14" fill="#9FB3C8"/><path d="M28 42 Q50 34 72 42 L78 98 Q50 106 22 98 Z" fill="#C9D5E2"/><path d="M26 98 Q50 108 74 98 L70 188 L54 188 L50 128 L46 188 L30 188 Z" fill="#9FB3C8"/><line x1="18" y1="56" x2="82" y2="56" stroke="#D9822B" stroke-width="3"/><line x1="20" y1="86" x2="80" y2="86" stroke="#D9822B" stroke-width="3"/><line x1="22" y1="108" x2="78" y2="108" stroke="#D9822B" stroke-width="3"/></svg>
               <div class="zl" id="zl"></div>
             </div>
             <button class="go alt" id="add">Add size to cart</button>
@@ -265,7 +298,7 @@ PRODUCTS.forEach(p=>{p.rev=[];for(let i=0;i<300;i++){const h=Math.round(171+gaus
  const bi=bestIdx(p,body(h,w));let s=bi;const r=rnd();if(r<.22)s=bi+1;else if(r<.36)s=bi-1;s=Math.max(0,Math.min(p.sizes.length-1,s));
  const kept=s===bi?rnd()<.9:rnd()<.3;const fit=s<bi?'tight':s>bi?'loose':'right';p.rev.push({h,w,s,kept,fit})}});
 
-const S={prod:0,size:null,pref:'regular',cart:0,advice:null,ev:[]};
+const S={prod:0,size:null,pref:'regular',cart:0,advice:null,ev:[],sex:'f'};
 const log=(e,x={})=>{S.ev.push({e,t:Date.now(),...x});checkTasks(e,x)};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),2200)};
 
@@ -279,7 +312,19 @@ function renderProduct(){
  $('#prods').innerHTML=PRODUCTS.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===S.prod}">${esc(q.name.split(' ').slice(-1)[0])}</button>`).join('');
  $('#det').innerHTML=p.det.map(d=>`<li>${esc(d)}</li>`).join('');renderSizes();$('#res').hidden=true;S.advice=null}
 function renderSizes(){const p=PRODUCTS[S.prod];
- $('#sizes').innerHTML=p.sizes.map((s,i)=>`<button data-s="${i}" aria-pressed="${S.size===i}">${esc(s)}${S.advice&&S.advice.i===i?'<span class="tag">Fit</span>':''}</button>`).join('')}
+ $('#sizes').innerHTML=p.sizes.map((s,i)=>`<button data-s="${i}" aria-pressed="${S.size===i}">${esc(s)}${S.advice&&S.advice.i===i?'<span class="tag">Fit</span>':''}</button>`).join('');fitNow()}
+function fitState(){
+ const p=PRODUCTS[S.prod];let h=170,w=S.sex==='m'?72:62,known=false;
+ if(S.advice){h=S.advice.h;w=S.advice.w;known=true}else{const hh=+$('#h').value,ww=+$('#w').value;if(hh>=140&&hh<=210&&ww>=40&&ww<=160){h=hh;w=ww;known=true}}
+ const b=body(h,w);const mc=+$('#mc').value,mw=+$('#mw').value,mh=+$('#mh').value;if(mc)b.c=mc;if(mw)b.w=mw;if(mh)b.hp=mh;
+ if(S.sex==='f'){if(!mh)b.hp+=4;if(!mw)b.w-=3}
+ const i=S.size!==null?S.size:S.advice?S.advice.i:bestIdx(p,b);
+ const ease={c:p.chart.c[i]-b.c,w:p.chart.w[i]-b.w,hp:p.chart.hp[i]-b.hp};
+ return{h,w,c:b.c,wa:b.w,hp:b.hp,sex:S.sex,known,size:p.sizes[i],rec:S.advice&&S.advice.i===i,garment:{shape:p.shape,color:p.color,ease}}}
+function fitNow(){const f=fitState();$('#fitTitle').textContent=`${PRODUCTS[S.prod].name.split(' ').slice(-1)[0]}, size ${f.size}${f.rec?' (our pick)':''}`;
+ $('#fitSub').textContent=f.known?`Shaped to ${f.h} cm, ${f.w} kg · drag to turn`:'Sample body. Enter your height and weight to shape it to you';
+ dispatchEvent(new Event('sr:fit'))}
+window.SR={fit:fitState};
 
 function advise(h,w,meas){
  const p=PRODUCTS[S.prod];const near=p.rev.filter(r=>Math.abs(r.h-h)<=5&&Math.abs(r.w-w)<=6);
@@ -297,13 +342,13 @@ function showAdvice(){
  const h=+$('#h').value,w=+$('#w').value;$('#err').textContent='';
  if(!h||!w){$('#err').textContent='Please enter your height and weight.';return}
  if(h<140||h>210||w<40||w>160){$('#err').textContent='Height 140–210 cm and weight 40–160 kg, please.';return}
- const a=advise(h,w,{c:+$('#mc').value||0,w:+$('#mw').value||0,hp:+$('#mh').value||0});S.advice=a;
+ const a=advise(h,w,{c:+$('#mc').value||0,w:+$('#mw').value||0,hp:+$('#mh').value||0});S.advice=a;S.size=a.i;
  $('#rsize').textContent=a.size;
  $('#rconf').textContent=a.fr?`${a.conf} confidence`:a.meas?'from your measurements and the size chart':'from the size chart';
  $('#rwhy').innerHTML=a.fr?`<b>${a.kept} of ${a.n}</b> people about <b>${h} cm / ${w} kg</b> who bought it kept size <b>${esc(a.size)}</b>.`+(S.pref!=='regular'?` Adjusted for a ${S.pref==='tight'?'close':'relaxed'} fit.`:''):`Few reviews from people your build, so we used the size chart${a.meas?' and your measurements':''}.`;
  const names={c:'Chest',w:'Waist',hp:'Hips'};
  $('#zl').innerHTML=a.zones.map(z=>`<div class="z"><span>${names[z.k]}</span><div class="scale"><span class="${z.v===0?'on':''}">Tight</span><span class="${z.v===1?'on':''}">Regular</span><span class="${z.v===2?'on':''}">Loose</span></div></div>`).join('');
- $('#res').hidden=false;$('#fb').hidden=true;renderSizes();log('result',{size:a.size,pref:S.pref,prod:PRODUCTS[S.prod].id});
+ $('#res').hidden=false;$('#fb').hidden=true;renderSizes();log('result',{size:a.size,pref:S.pref,prod:PRODUCTS[S.prod].id});$('#vtog [data-vw=try]').click();
  try{localStorage.setItem('sr-hw',JSON.stringify({h,w}))}catch(e){}}
 
 document.addEventListener('click',e=>{
@@ -312,13 +357,15 @@ document.addEventListener('click',e=>{
  if(t.dataset.i){S.prod=+t.dataset.i;S.size=null;renderProduct();log('product',{prod:PRODUCTS[S.prod].id});return}
  if(t.dataset.s){S.size=+t.dataset.s;renderSizes();return}
  if(t.dataset.p){S.pref=t.dataset.p;for(const b of document.querySelectorAll('#pref button'))b.setAttribute('aria-pressed',b===t);log('pref',{pref:S.pref});if(S.advice)showAdvice();return}
+ if(t.dataset.sex){S.sex=t.dataset.sex;for(const b of document.querySelectorAll('#sex button'))b.setAttribute('aria-pressed',b===t);log('avatar_sex',{sex:S.sex});fitNow();return}
+ if(t.dataset.vw){for(const b of document.querySelectorAll('#vtog button'))b.setAttribute('aria-pressed',b===t);$('#pic').hidden=t.dataset.vw!=='photo';$('#fit3d').hidden=t.dataset.vw==='photo';if(t.dataset.vw==='try')log('tryon');return}
  if(t.dataset.f){toast('Thanks! Your answer makes the next advice better.');log('feedback',{f:t.dataset.f});$('#fb').hidden=true;return}
 });
 $('#find').onclick=showAdvice;
 ['#h','#w'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')showAdvice()}));
 $('#openMeas').onclick=()=>{$('#meas').hidden=false;$('#howto').showModal();log('measure_help')};
 $('#closeHow').onclick=()=>$('#howto').close();
-$('#showZones').onclick=()=>{const z=$('#zones');z.hidden=!z.hidden;if(!z.hidden)log('zones')};
+$('#showZones').onclick=()=>{const z=$('#zones');z.hidden=!z.hidden;if(!z.hidden){log('zones');const m=$('#fitMap');if(m.getAttribute('aria-pressed')!=='true')m.click()}};
 $('#add').onclick=()=>{if(!S.advice)return;S.size=S.advice.i;S.cart++;$('#cart').textContent='Cart · '+S.cart;renderSizes();$('#fb').hidden=false;toast(`Added size ${S.advice.size} to cart`);log('add',{size:S.advice.size,match:true})};
 try{const v=JSON.parse(localStorage.getItem('sr-hw')||'null');if(v){$('#h').value=v.h;$('#w').value=v.w}}catch(e){}
 renderProduct();
@@ -369,6 +416,300 @@ $('#newT').onclick=()=>{T=freshT();$('#tid').value='';$('#notes').value='';rende
 $('#copyAll').onclick=async()=>{const a=load();const rows=[['tester',...TASKS.map((_,i)=>'task'+(i+1)+'_s'),'ease','trust','notes']].concat(a.map(r=>[r.id,...r.tasks.map(t=>t.st==='done'?(t.ms/1000).toFixed(0):t.st),r.ease,r.trust,(r.notes||'').replace(/\t|\n/g,' ')]));
  try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));toast('Copied: paste into the team sheet')}catch(err){toast('Copy blocked: select the table and copy by hand')}};
 }
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {MarchingCubes} from 'three/addons/objects/MarchingCubes.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const R = 116; // grid resolution per axis
+const host = document.getElementById('fit3d');
+const stage = document.getElementById('fitStage');
+const busy = document.getElementById('fitBusy');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- renderer and scene ---------- */
+const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(1.4, 3.2, 2.2);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xbcd6ff, 0.7); rim.position.set(-2, 2, -2.5); scene.add(rim);
+const blob = document.createElement('canvas'); blob.width = blob.height = 128;
+{ const g = blob.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.38)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.5), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(blob), transparent: true, depthWrite: false}));
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; scene.add(floor);
+
+const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
+const turn = new THREE.Group(); // user rotation
+const life = new THREE.Group(); // breathing and sway, pivot at the feet
+turn.add(life); scene.add(turn);
+
+const skinMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.6, sheen: 0.4, sheenColor: new THREE.Color(0xffd9c8)});
+const clothMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.92, sheen: 1, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xffffff)});
+const bodyMC = new MarchingCubes(R, skinMat, false, true, 160000);
+const clothMC = new MarchingCubes(R, clothMat, false, true, 160000);
+for (const m of [bodyMC, clothMC]) { m.isolation = 0; m.frustumCulled = false; life.add(m); }
+
+/* ---------- signed-distance helpers (metres) ---------- */
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+function roundCone(px, py, pz, P) {
+  const [ax, ay, az, bx, by, bz, r1, r2] = P;
+  const bax = bx - ax, bay = by - ay, baz = bz - az;
+  const l2 = bax * bax + bay * bay + baz * baz, rr = r1 - r2, a2 = l2 - rr * rr, il2 = 1 / l2;
+  const pax = px - ax, pay = py - ay, paz = pz - az;
+  const y = pax * bax + pay * bay + paz * baz, z = y - l2;
+  const xx = pax * l2 - bax * y, xy = pay * l2 - bay * y, xz = paz * l2 - baz * y;
+  const x2 = xx * xx + xy * xy + xz * xz, y2 = y * y * l2, z2 = z * z * l2;
+  const k = Math.sign(rr) * rr * rr * x2;
+  if (Math.sign(z) * a2 * z2 > k) return Math.sqrt(x2 + z2) * il2 - r2;
+  if (Math.sign(y) * a2 * y2 < k) return Math.sqrt(x2 + y2) * il2 - r1;
+  return (Math.sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}
+function ellipsoid(px, py, pz, P) {
+  const [cx, cy, cz, rx, ry, rz] = P;
+  const x = px - cx, y = py - cy, z = pz - cz;
+  const k0 = Math.hypot(x / rx, y / ry, z / rz), k1 = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz));
+  return k1 ? k0 * (k0 - 1) / k1 : -Math.min(rx, ry, rz);
+}
+const ell = (G, r) => G / (Math.PI * (3 * (1 + r) - Math.sqrt((3 + r) * (1 + 3 * r)))); // half-width from girth
+
+/* parts: 1 torso 2 shoulder 3 upper arm 4 forearm 5 hand 6 neck 7 head 8 hair 9 leg 10 foot */
+function buildBody(o) {
+  const H = o.h / 100, s = H / 1.75, F = o.sex === 'f';
+  const f = Math.max(0.8, Math.min(1.7, Math.sqrt(o.w / (H * H) / 22)));
+  const C = o.c / 100, W = o.wa / 100, P = o.hp / 100;
+  const cr = F ? 0.74 : 0.70, cA = ell(F ? C * 0.92 : C, cr), cB = cA * cr;
+  const wA = ell(W, 0.78), wB = wA * 0.78, pA = ell(P, 0.74), pB = pA * 0.74;
+  const sx = (F ? 0.1 : 0.117) * H + (f - 1) * 0.035;
+  const L = [
+    [0.462 * H, pA * 0.8, pB * 0.88, -0.004], [0.53 * H, pA, pB, -0.012], [0.62 * H, wA, wB, 0.002],
+    [0.69 * H, (wA + cA) / 2, (wB + cB) / 2, 0.006], [0.725 * H, cA, cB, 0.008],
+    [0.762 * H, Math.max(cA * 0.97, sx * 0.9), cB * 0.94, 0.002], [0.8 * H, sx * 0.84, cB * 0.74, -0.008],
+    [0.826 * H, 0.06 * s * f, 0.055 * s * f, -0.01]];
+  const prims = [];
+  const add = (t, part, k, P, bb) => prims.push({t, part, k, P, bb});
+  const rc = (part, k, P) => { const m = Math.max(P[6], P[7]); add(0, part, k, P, [Math.min(P[0], P[3]) - m, Math.max(P[0], P[3]) + m, Math.min(P[1], P[4]) - m, Math.max(P[1], P[4]) + m, Math.min(P[2], P[5]) - m, Math.max(P[2], P[5]) + m]); };
+  const el = (part, k, P, cut) => { add(1, part, k, P, [P[0] - P[3], P[0] + P[3], P[1] - P[4], P[1] + P[4], P[2] - P[5], P[2] + P[5]]); if (cut) prims[prims.length - 1].cut = cut; };
+  const both = (fn) => { fn(1); fn(-1); };
+  // torso as a loft of ellipses
+  const amax = Math.max(...L.map(l => l[1])), bmax = Math.max(...L.map(l => l[2]));
+  add(2, 1, 0.03, L, [-amax, amax, L[0][0] - 0.02, L[L.length - 1][0] + 0.02, -bmax - 0.02, bmax + 0.02]);
+  // glutes, bust, shoulders
+  both(sg => el(1, 0.045, [sg * 0.068 * s * Math.sqrt(P / 0.96), 0.512 * H, -pB * 0.5, 0.082 * s * f, 0.088 * s, 0.074 * s * f]));
+  if (F) both(sg => el(1, 0.035, [sg * 0.08 * s, 0.712 * H, cB * 0.62, 0.068 * s * f, 0.062 * s * f, 0.058 * s * f]));
+  both(sg => rc(2, 0.045, [0, 0.818 * H, -0.014, sg * sx * 0.9, 0.786 * H, -0.01, 0.056 * s * f, 0.046 * s * f]));
+  // arms in a relaxed A-pose
+  both(sg => {
+    const a = 0.2, a2 = 0.13, S = [sg * sx, 0.79 * H, -0.004];
+    const E = [S[0] + sg * Math.sin(a) * 0.186 * H, S[1] - Math.cos(a) * 0.186 * H, -0.014];
+    const Wr = [E[0] + sg * Math.sin(a2) * 0.15 * H, E[1] - Math.cos(a2) * 0.15 * H, 0.02];
+    el(3, 0.03, [S[0] + sg * 0.008, S[1] - 0.01, S[2], 0.052 * s * f, 0.06 * s, 0.052 * s * f]);
+    rc(3, 0.025, [...S, ...E, 0.045 * s * f, 0.034 * s * Math.sqrt(f)]);
+    rc(4, 0.02, [...E, ...Wr, 0.036 * s * Math.sqrt(f), 0.024 * s]);
+    el(4, 0.03, [E[0] + sg * 0.012, E[1] - 0.05 * s, E[2] + 0.004, 0.036 * s * f, 0.06 * s, 0.036 * s * f]);
+    el(5, 0.018, [Wr[0] + sg * Math.sin(a2) * 0.05 * s, Wr[1] - 0.055 * s, Wr[2] + 0.008, 0.021 * s, 0.058 * s, 0.038 * s]);
+  });
+  // neck, head, face, hair
+  rc(6, 0.03, [0, 0.8 * H, -0.014, 0, 0.878 * H, -0.004, 0.054 * s * Math.sqrt(f), 0.047 * s]);
+  el(7, 0.03, [0, 0.938 * H, 0.008, 0.075 * s, 0.112 * s, 0.095 * s]);
+  el(7, 0.03, [0, 0.902 * H, 0.03 * s, 0.057 * s, 0.052 * s, 0.064 * s]);
+  el(7, 0.012, [0, 0.936 * H, 0.098 * s, 0.012 * s, 0.024 * s, 0.02 * s]);
+  both(sg => el(7, 0.01, [sg * 0.074 * s, 0.938 * H, 0.0, 0.013 * s, 0.03 * s, 0.02 * s]));
+  const hairCut = (px, py, pz) => (0.923 * H + (F ? 0.9 : 0.55) * (pz - 0.045 * s)) - py;
+  el(8, 0.012, F ? [0, 0.948 * H, -0.006, 0.087 * s, 0.112 * s, 0.106 * s] : [0, 0.952 * H, -0.006, 0.081 * s, 0.1 * s, 0.1 * s], hairCut);
+  if (F) el(8, 0.03, [0, 0.95 * H, -0.105 * s, 0.045 * s, 0.045 * s, 0.04 * s]);
+  // legs and feet
+  both(sg => {
+    const hx = sg * Math.max(0.085 * s, pA * 0.48), kx = sg * (0.088 * s + (f - 1) * 0.02), ax = sg * (0.082 * s + (f - 1) * 0.01);
+    rc(9, 0.06, [hx, 0.475 * H, -0.006, kx, 0.285 * H, 0.008, P * 0.1 * f, 0.058 * s * f]);
+    el(9, 0.05, [hx * 0.97, 0.4 * H, 0.004, 0.075 * s * f, 0.11 * s, 0.078 * s * f]);
+    rc(9, 0.03, [kx, 0.285 * H, 0.008, ax, 0.05 * H, -0.006, 0.053 * s * f, 0.034 * s]);
+    el(9, 0.045, [kx * 0.98, 0.215 * H, -0.022 * s, 0.056 * s * f, 0.09 * s, 0.056 * s * f]);
+    rc(10, 0.02, [ax, 0.034 * H, -0.024 * s, ax * 1.1, 0.02 * H, 0.15 * s, 0.037 * s, 0.024 * s]);
+  });
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (const p of prims) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.bb[i * 2]); hi[i] = Math.max(hi[i], p.bb[i * 2 + 1]); }
+  const hx = Math.max(-lo[0], hi[0]) + 0.06, cy = (lo[1] + hi[1]) / 2, hy = (hi[1] - lo[1]) / 2 + 0.06, cz = (lo[2] + hi[2]) / 2, hz = (hi[2] - lo[2]) / 2 + 0.06;
+  return {prims, H, s, f, F, L, box: {hx, cy, hy, cz, hz}, lv: {chest: 0.725 * H, waist: 0.62 * H, hip: 0.53 * H, hem: 0.49 * H, ankle: 0.055 * H, neck: 0.83 * H}};
+}
+
+function torso(px, py, pz, L) {
+  let i = 0; const n = L.length;
+  const yy = Math.max(L[0][0], Math.min(L[n - 1][0], py));
+  while (i < n - 2 && yy > L[i + 1][0]) i++;
+  const t = (yy - L[i][0]) / (L[i + 1][0] - L[i][0]);
+  const p0 = L[Math.max(0, i - 1)], p1 = L[i], p2 = L[i + 1], p3 = L[Math.min(n - 1, i + 2)];
+  const cr = j => { const v = 0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t * t * t); return v; };
+  const a = Math.max(0.02, cr(1)), b = Math.max(0.02, cr(2)), zc = cr(3);
+  const d = (Math.hypot(px / a, (pz - zc) / b) - 1) * Math.min(a, b);
+  return Math.max(d, L[0][0] - py, py - L[n - 1][0]);
+}
+
+/* ---------- sample the body into a grid ---------- */
+let B = null, SD = null, PART = null;
+function sampleBody(b) {
+  const N = R * R * R; SD = new Float32Array(N); PART = new Uint8Array(N);
+  const {hx, cy, hy, cz, hz} = b.box, half = R / 2, M = 0.05;
+  const prims = b.prims;
+  for (let k = 0; k < R; k++) {
+    const pz = cz + (k - half) / half * hz;
+    for (let j = 0; j < R; j++) {
+      const py = cy + (j - half) / half * hy;
+      for (let i = 0; i <= half; i++) {
+        const px = (i - half) / half * hx; // left half, mirrored below
+        let d = 1e9, best = 1e9, part = 0;
+        for (let q = 0; q < prims.length; q++) {
+          const p = prims[q], bb = p.bb;
+          if (px < bb[0] - M || px > bb[1] + M || py < bb[2] - M || py > bb[3] + M || pz < bb[4] - M || pz > bb[5] + M) continue;
+          let v = p.t === 0 ? roundCone(px, py, pz, p.P) : p.t === 1 ? ellipsoid(px, py, pz, p.P) : torso(px, py, pz, p.P);
+          if (p.cut) v = Math.max(v, p.cut(px, py, pz));
+          if (v < best) { best = v; part = p.part; }
+          d = d === 1e9 ? v : smin(d, v, p.k);
+        }
+        const q1 = i + j * R + k * R * R, q2 = (R - i) + j * R + k * R * R;
+        const v = d === 1e9 ? M : Math.max(-M, Math.min(M, d));
+        SD[q1] = v; PART[q1] = part;
+        if (R - i < R) { SD[q2] = v; PART[q2] = part; }
+      }
+    }
+  }
+}
+
+const SKIN = {light: '#f1cfb6', medium: '#d6a280', tan: '#b07a55', deep: '#6e4630'};
+let skinTone = 'medium';
+const HAIR = new THREE.Color('#2c1f17'), SHOE = new THREE.Color('#25282d'), BASE = new THREE.Color('#3d434c');
+function paintBody() {
+  const sk = new THREE.Color(SKIN[skinTone]).convertSRGBToLinear(), hc = HAIR.clone().convertSRGBToLinear(), sh = SHOE.clone().convertSRGBToLinear();
+  const ba = BASE.clone().convertSRGBToLinear(), H = B.H, {cy, hy} = B.box, half = R / 2;
+  const pal = bodyMC.palette, N = R * R * R;
+  for (let q = 0; q < N; q++) {
+    const p = PART[q], py = cy + ((Math.floor(q / R) % R) - half) / half * hy;
+    const base = (p === 1 && py < 0.585 * H) || (p === 9 && py > 0.37 * H) || (B.F && p === 1 && py > 0.67 * H && py < 0.75 * H);
+    const c = p === 8 ? hc : p === 10 ? sh : base ? ba : sk;
+    pal[q * 3] = c.r; pal[q * 3 + 1] = c.g; pal[q * 3 + 2] = c.b;
+    bodyMC.field[q] = -SD[q];
+  }
+  bodyMC.normal_cache.fill(0); bodyMC.update();
+}
+
+/* ---------- garment: the body surface pushed out by the ease of the chosen size ---------- */
+const FITC = {tight: new THREE.Color('#d8453c'), snug: new THREE.Color('#e8a15a'), good: new THREE.Color('#3e9b6b'), loose: new THREE.Color('#4f86c6')};
+function easeColor(e) { return e < 0 ? FITC.tight : e < 3 ? FITC.snug : e <= 9 ? FITC.good : FITC.loose; }
+let G = null, showMap = false;
+function dress() {
+  const field = clothMC.field, pal = clothMC.palette, N = R * R * R;
+  if (!G || !B) { field.fill(-1); clothMC.normal_cache.fill(0); clothMC.update(); return; }
+  const {hx, cy, hy, cz, hz} = B.box, half = R / 2, lv = B.lv;
+  const base = new THREE.Color(G.color).convertSRGBToLinear();
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  const easeAt = (py, part) => {
+    const e = G.ease;
+    if (G.shape === 'top') {
+      if (part === 3 || part === 4) return Math.max(e.c * 0.45, 3);
+      if (py >= lv.chest) return e.c * 0.7;
+      if (py >= lv.waist) return lerp(e.w, e.c, (py - lv.waist) / (lv.chest - lv.waist));
+      return lerp(e.hp, e.w, (py - lv.hip) / (lv.waist - lv.hip));
+    }
+    if (part === 9) return lerp(e.hp * 0.45, e.hp * 0.9, (py - 0.28 * B.H) / (0.2 * B.H));
+    if (py >= lv.hip) return lerp(e.hp, e.w, (py - lv.hip) / (lv.waist - lv.hip));
+    return e.hp;
+  };
+  const inGarment = (py, part) => G.shape === 'top'
+    ? ((part === 1 && py > lv.hem) || part === 2 || part === 3 || part === 4)
+    : ((part === 1 && py < lv.waist + 0.01) || (part === 9 && py > lv.ankle));
+  for (let k = 0; k < R; k++) {
+    const pz = cz + (k - half) / half * hz;
+    for (let j = 0; j < R; j++) {
+      const py = cy + (j - half) / half * hy;
+      for (let i = 0; i < R; i++) {
+        const q = i + j * R + k * R * R, part = PART[q];
+        if (!inGarment(py, part) || SD[q] > 0.06) { field[q] = -0.05; pal[q * 3] = base.r; pal[q * 3 + 1] = base.g; pal[q * 3 + 2] = base.b; continue; }
+        const px = (i - half) / half * hx, e = easeAt(py, part);
+        let m = 0.0055 + Math.max(0, e) / (2 * Math.PI) / 100;
+        if (e > 6) m += (e - 6) / 100 * 0.05 * (0.5 + 0.5 * Math.sin(px * 60 + pz * 38 + py * 5)); // soft folds when loose
+        if (e < 0) m = 0.004 + 0.0012 * Math.sin(py * 140); // strain lines when tight
+        field[q] = Math.max(-0.05, Math.min(0.05, -(SD[q] - m)));
+        const c = showMap ? easeColor(e) : base;
+        pal[q * 3] = c.r; pal[q * 3 + 1] = c.g; pal[q * 3 + 2] = c.b;
+      }
+    }
+  }
+  clothMC.normal_cache.fill(0); clothMC.update();
+}
+
+function place() {
+  const {hx, cy, hy, cz, hz} = B.box;
+  for (const m of [bodyMC, clothMC]) { m.scale.set(hx, hy, hz); m.position.set(0, cy, cz); }
+  camera.position.set(0, B.H * 0.52, B.H * 2.95);
+  camera.lookAt(0, B.H * 0.465, 0);
+  key.target.position.set(0, B.H * 0.5, 0); scene.add(key.target);
+}
+
+/* ---------- state from the product page ---------- */
+let last = '', pend = 0;
+function sync() {
+  clearTimeout(pend); pend = setTimeout(sync2, 30);
+}
+function sync2() {
+  const st = window.SR && window.SR.fit ? window.SR.fit() : null;
+  if (!st) return;
+  const sig = [st.h, st.w, st.c, st.wa, st.hp, st.sex].map(Math.round).join('|') + st.sex;
+  busy.hidden = false;
+  requestAnimationFrame(() => setTimeout(() => { const T0 = performance.now();
+    if (sig !== last) { B = buildBody(st); sampleBody(B); paintBody(); place(); last = sig; }
+    G = st.garment; dress(); busy.hidden = true; draw(); window.SRAvatarMs = performance.now() - T0;
+  }, 20));
+}
+addEventListener('sr:fit', sync);
+document.getElementById('fitMap').addEventListener('click', e => { showMap = !showMap; e.currentTarget.setAttribute('aria-pressed', showMap); document.getElementById('fitLegend').hidden = !showMap; dress(); });
+document.querySelectorAll('#skins button').forEach(b => b.addEventListener('click', () => { skinTone = b.dataset.skin; document.querySelectorAll('#skins button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (B) paintBody(); }));
+document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => { target = +b.dataset.rot * Math.PI / 180; auto = false; }));
+
+/* ---------- drag to turn, gentle idle motion ---------- */
+let target = -0.35, auto = !reduce, drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = {x: e.clientX, r: target}; auto = false; renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener('pointermove', e => { if (drag) target = drag.r + (e.clientX - drag.x) * 0.012; });
+renderer.domElement.addEventListener('pointerup', () => drag = null);
+renderer.domElement.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') target -= 0.3; if (e.key === 'ArrowRight') target += 0.3; });
+renderer.domElement.tabIndex = 0;
+renderer.domElement.setAttribute('aria-label', 'Your 3D avatar. Drag or use arrow keys to turn it.');
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+let visible = true, t0 = performance.now();
+new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
+function draw() {
+  const t = (performance.now() - t0) / 1000;
+  if (auto) target = -0.35 + Math.sin(t * 0.35) * 0.55;
+  turn.rotation.y += (target - turn.rotation.y) * 0.12;
+  if (!reduce) {
+    const br = Math.sin(t * 1.5);
+    life.scale.set(1 + br * 0.004, 1 + br * 0.0015, 1 + br * 0.007);
+    life.rotation.z = Math.sin(t * 0.6) * 0.008;
+    life.rotation.x = Math.sin(t * 0.43) * 0.005;
+  }
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(() => { if (visible && !host.hidden && B) draw(); });
+resize();
+window.SRAvatarReady = true;
+sync();
+
 </script>
 </body>
 </html>
