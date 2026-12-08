@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Returns prototype v0.4</title>
+<title>Smart Returns prototype v0.5</title>
 <meta name="claude:search" content="Clickable prototype of Smart Returns, a size-advice widget for small online clothing stores. A shopper types height and weight, gets one size with the reason, and tries a whole outfit on a 3D mannequin with a fit map. A plan switch shows what Standard, Pro and Max include, and a store-owner view has return stats, analytics, widget design, a savings report, API and support.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ button{cursor:pointer}
 .toast.show{opacity:1}
 </style>
 <header class="top">
-  <div class="brand">Smart Returns<small>clickable prototype · v0.4</small></div>
+  <div class="brand">Smart Returns<small>clickable prototype · v0.5</small></div>
   <div class="plansw"><span>Store plan</span><div class="seg" id="planpick"><button data-plan="standard" aria-pressed="false">Standard €15</button><button data-plan="pro" aria-pressed="true">Pro €29</button><button data-plan="max" aria-pressed="false">Max €59</button></div></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-shop" aria-selected="true" data-v="shop">Shopper</button>
@@ -1027,7 +1027,8 @@ function makeTop(g, partner) {
 
 function makeBottom(g, topG) {
   const {H, s, J} = B, st = g.st, e = g.ease;
-  const waistY = (st.hi ? (st.skirt || st.leg === 'short' ? 0.6 : 0.61) : 0.575) * H, hipY = J.y.butt, crotchY = J.y.crotch;
+  // high rise sits at the natural waist (the narrowest point), mid rise a little lower
+  const waistY = st.hi ? J.y.waist + 0.005 : J.y.waist - 0.045, hipY = J.y.butt, crotchY = J.y.crotch;
   const mW = e.w < 0 ? 0.0028 : rad(e.w) + 0.002, mH = e.hp < 0 ? 0.0028 : rad(e.hp);
   const mAt = py => py >= hipY ? mH + (mW - mH) * Math.min(1, (py - hipY) / (waistY - hipY)) : mH;
   const tuckTop = topG && g.tuckIn;
@@ -1102,7 +1103,14 @@ function dressOne(mesh, mat, g, G2) {
   g._base = new THREE.Color(g.col).convertSRGBToLinear(); g._b2 = new THREE.Color(g.col2 || g.col).convertSRGBToLinear();
   g._acc = new THREE.Color(g.acc || '#ffffff').convertSRGBToLinear(); g._band = g.band ? new THREE.Color(g.band).convertSRGBToLinear() : null;
   g._dark = g._base.clone().multiplyScalar(0.78); g._G = G2; g._cuffY = B.J.Wr[1] + (B.J.E[1] - B.J.Wr[1]) * 0.1;
-  const box = boxFor(B.prims, G2.y0, G2.y1, 0.15, 0.17), {hx, cy, hy, cz, hz} = box, half = (R - 1) / 2, out = [0, 0, 0];
+  // sample on a grid that hugs the garment; if the cloth touches a wall of the grid (very loose fit on a thin body), widen it and sample again
+  for (let tries = 0, mx = 0.12, mz = 0.14; tries < 4; tries++, mx *= 1.6, mz *= 1.6) {
+    const box = boxFor(B.prims, G2.y0, G2.y1, mx, mz);
+    if (sampleGarment(g, G2, box) || tries === 3) { gen.normal_cache.fill(0); gen.update(); rebuild(mesh, box, 7); return; }
+  }
+}
+function sampleGarment(g, G2, box) {
+  const {hx, cy, hy, cz, hz} = box, half = (R - 1) / 2, out = [0, 0, 0];
   const field = gen.field, pal = gen.palette, base = g._base;
   for (let k = 0; k < R; k++) {
     const pz = cz + (k - half) / half * hz;
@@ -1120,7 +1128,14 @@ function dressOne(mesh, mat, g, G2) {
       }
     }
   }
-  gen.normal_cache.fill(0); gen.update(); rebuild(mesh, box, 7);
+  // inside the cloth on an x or z wall? then the grid was too small
+  for (let k = 0; k < R; k++) for (let j = 0; j < R; j++) {
+    if (field[j * R + k * R * R] > 0 || field[R - 1 + j * R + k * R * R] > 0) return false;
+  }
+  for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
+    if (field[i + j * R] > 0 || field[i + j * R + (R - 1) * R * R] > 0) return false;
+  }
+  return true;
 }
 function dress(force) {
   const st = window.SR.fit(), gs = st.garments;
