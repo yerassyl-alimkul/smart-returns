@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Returns prototype v0.2</title>
+<title>Smart Returns prototype v0.3</title>
 <meta name="claude:search" content="Clickable prototype of Smart Returns, a size-advice widget for small online clothing stores. A shopper types height and weight, gets one size with the reason, and tries a whole outfit on a 3D mannequin with a fit map. A plan switch shows what Standard, Pro and Max include, and a store-owner view has return stats, analytics, widget design, a savings report, API and support.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ button{cursor:pointer}
 .toast.show{opacity:1}
 </style>
 <header class="top">
-  <div class="brand">Smart Returns<small>clickable prototype · v0.2</small></div>
+  <div class="brand">Smart Returns<small>clickable prototype · v0.3</small></div>
   <div class="plansw"><span>Store plan</span><div class="seg" id="planpick"><button data-plan="standard" aria-pressed="false">Standard €15</button><button data-plan="pro" aria-pressed="true">Pro €29</button><button data-plan="max" aria-pressed="false">Max €59</button></div></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-shop" aria-selected="true" data-v="shop">Shopper</button>
@@ -69,7 +69,10 @@ button{cursor:pointer}
 .feat span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .feat span.off{opacity:.45;text-decoration:line-through}
 .prod{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3.5vw,44px);padding:clamp(16px,3vw,32px)}
-.vtog{display:flex;gap:6px;margin-bottom:10px}
+.lefttop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.seg.big2{margin:0;flex:none}.seg.big2 button{min-width:96px;font-size:15px;padding:10px 18px}
+.seg.big2 button[aria-pressed=true]{background:var(--navyfill);color:#fff}
+.vtog{display:flex;gap:6px}
 .vtog button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px}
 .vtog button[aria-pressed=true]{background:var(--navyfill);border-color:var(--navyfill);color:#fff;font-weight:700}
 .pic{background:var(--soft);border-radius:14px;display:grid;place-items:center;aspect-ratio:1/1}
@@ -142,7 +145,7 @@ input[type=number],input[type=text],input[type=email],select.in{font-size:16px;p
     <div class="planbar"><span>This store is on <b id="planName">Pro</b>:</span><span class="feat" id="featList"></span></div>
     <div class="prod">
       <div>
-        <div class="vtog" id="vtog"><button data-vw="try" aria-pressed="true">On the mannequin · 3D</button><button data-vw="photo" aria-pressed="false">Product photo</button></div>
+        <div class="lefttop"><div class="seg big2" id="sexsw" aria-label="Shop for"><button data-sex="f" aria-pressed="true">Women</button><button data-sex="m" aria-pressed="false">Men</button></div><div class="vtog" id="vtog"><button data-vw="try" aria-pressed="true">3D mannequin</button><button data-vw="photo" aria-pressed="false">Product photo</button></div></div>
         <div class="pic" id="pic" hidden></div>
         <div class="fit3d" id="fit3d">
           <div class="stage" id="fitStage"></div>
@@ -151,9 +154,9 @@ input[type=number],input[type=text],input[type=email],select.in{font-size:16px;p
           <div class="fit-legend" id="fitLegend" hidden><span><i style="background:#d8453c"></i>Tight</span><span><i style="background:#e8a15a"></i>Snug</span><span><i style="background:#3e9b6b"></i>Good</span><span><i style="background:#4f86c6"></i>Loose</span><span><i style="background:#9b6bd0"></i>Too short / long</span></div>
           <div class="fit-bar">
             <div class="fins" id="fins" aria-label="Mannequin finish">
-              <button data-fin="chrome" aria-label="Chrome" aria-pressed="true" style="background:linear-gradient(135deg,#f4f6f8,#8d939a 55%,#e3e6ea)"></button>
+              <button data-fin="chrome" aria-label="Chrome" aria-pressed="false" style="background:linear-gradient(135deg,#f4f6f8,#8d939a 55%,#e3e6ea)"></button>
               <button data-fin="black" aria-label="Gloss black" aria-pressed="false" style="background:radial-gradient(circle at 35% 30%,#6b7078,#0c0d10 60%)"></button>
-              <button data-fin="white" aria-label="Matte white" aria-pressed="false" style="background:#eeece8"></button>
+              <button data-fin="white" aria-label="Matte white" aria-pressed="true" style="background:#eeece8"></button>
               <button data-fin="light" aria-label="Light skin" aria-pressed="false" style="background:#f1cfb6"></button>
               <button data-fin="medium" aria-label="Medium skin" aria-pressed="false" style="background:#d6a280"></button>
               <button data-fin="deep" aria-label="Deep skin" aria-pressed="false" style="background:#6e4630"></button>
@@ -174,7 +177,7 @@ input[type=number],input[type=text],input[type=email],select.in{font-size:16px;p
           <div class="wh"><b data-t="find">Find your best fit</b><span class="powered">by Smart Returns<select id="lang" aria-label="Widget language"></select></span></div>
           <div class="row">
             <label class="f"><span data-t="h">Height (cm)</span><input type="number" id="h" inputmode="numeric" min="140" max="210" placeholder="e.g. 178"></label>
-            <label class="f"><span data-t="w">Weight (kg)</span><input type="number" id="w" inputmode="numeric" min="40" max="160" placeholder="e.g. 72"></label>
+            <label class="f"><span data-t="w">Weight (kg)</span><input type="number" id="w" inputmode="numeric" min="35" max="200" placeholder="e.g. 72"></label>
           </div>
           <div class="lbl" style="margin-top:12px" data-t="pref">How do you like clothes to fit?</div>
           <div class="seg" id="pref">
@@ -395,9 +398,14 @@ const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(
 const lerp=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t));
 
 /* ---------- body estimate from height and weight (cm, kg) ---------- */
-function estimate(h,w,sex){return sex==='m'
- ?{c:.29*h+.6*w,w:.25*h+.7*w-15,hp:.3*h+.55*w+3,sh:.2*h+.13*w,ins:.455*h}
- :{c:.27*h+.7*w,w:.25*h+.7*w-15,hp:.3*h+.55*w+12,sh:.19*h+.12*w,ins:.46*h}}
+/* body from height and weight: regressions fitted on ANSUR II (US Army anthropometric survey, 4,082 men and 1,986 women).
+   Each row is [intercept, per cm of height, per kg of weight, per BMI point]; results in cm. */
+const AN={m:{c:[17.7891,.1955,.1214,1.5662],w:[10.0937,.0877,.2559,1.6856],hp:[10.2651,.2597,.1219,1.2875],sh:[5.0259,.1791,-.0317,.2815],crotch:[-16.9319,.5972,-.0154,-.0734],th:[22.9405,.0234,.1989,.6665],neck:[17.6714,.0458,.0278,.4215],bic:[14.3477,.0118,.0868,.432],calf:[13.5967,.0534,.0631,.3922],waistH:[-16.529,.7226,-.0322,-.0713],acrH:[-22.7613,.9296,-.0383,.2478],chestH:[-20.4338,.8505,-.065,.207],buttH:[-8.9207,.5643,.0384,-.1692],kneeH:[-7.8375,.3233,.0192,-.0632],bidelt:[8.6907,.1354,.0126,.6322],hipB:[1.2205,.1184,.0168,.402],chestD:[6.6731,.0191,.0666,.3492],chestB:[.7974,.1159,-.0259,.3616],waistD:[2.0962,.0062,.0746,.5134],waistB:[.6795,.0663,.061,.5459],buttD:[8.3473,.0014,.0833,.3203],fore:[10.3329,.0532,.0443,.2726],wrist:[2.6473,.0655,-.0017,.1296],ankle:[4.8486,.0672,.0117,.1908]},
+ f:{c:[8.2582,.2266,.0607,1.7814],w:[.2703,.1475,.1653,1.9848],hp:[-7.9135,.3885,.0065,1.8172],sh:[-4.5441,.2369,-.0942,.3482],crotch:[-9.7619,.554,.0466,-.2113],th:[3.5895,.1413,.112,1.0756],neck:[12.6339,.063,.0163,.3522],bic:[4.7049,.0403,.0673,.5776],calf:[9.9601,.0749,.0717,.4048],waistH:[-21.3907,.7592,-.0553,-.019],acrH:[-14.6066,.8977,-.0247,.1411],chestH:[-18.1997,.8505,-.0666,.0539],buttH:[-26.0976,.6609,-.0773,.2778],kneeH:[-3.7575,.2959,.0539,-.1245],bidelt:[-1.2246,.1816,-.0485,.7831],hipB:[.6384,.1252,.0229,.5024],chestD:[.1529,.0528,.032,.5422],chestB:[3.0842,.0946,-.005,.3444],waistD:[6.6752,-.0278,.0978,.4912],waistB:[2.0952,.0545,.0776,.5396],buttD:[-6.8175,.0918,-.0214,.6511],fore:[4.6316,.072,.0232,.3328],wrist:[2.8047,.0603,.0032,.1036],ankle:[2.1962,.0863,-.0084,.2314]}};
+function estimate(h,w,sex){const bmi=Math.max(15,Math.min(45,w/(h/100)**2)),we=bmi*(h/100)**2,A={};
+ for(const[k,c]of Object.entries(AN[sex]))A[k]=c[0]+c[1]*h+c[2]*we+c[3]*bmi;
+ // garment waist sits at the natural waist, a little above ANSUR's navel-level waist
+ return{c:A.c,w:A.w*(sex==='f'?.92:.97),hp:A.hp,sh:A.sh+(sex==='f'?2.5:3),ins:A.crotch-3,A}}
 
 /* ---------- garments: target ease per zone (cm) is the fit rule; size charts = base body + rule midpoint ---------- */
 const ZN={c:'Chest',w:'Waist',sh:'Shoulders',hp:'Hips',ins:'Leg length'};
@@ -448,11 +456,11 @@ function rank(it,b,pref){const W={c:3,w:2,sh:2,hp:3,ins:1.5};
 
 /* sample reviews: height, weight, size bought, kept */
 ITEMS.forEach(it=>{rnd=rndF(9000+it.id.length*131+it.price);it.rev=[];for(let n=0;n<320;n++){const m=it.sex==='m';const h=Math.round((m?178:166)+gauss()*(m?7:6.5));const bmi=(m?24:22.6)+gauss()*2.8;const w=Math.round(bmi*(h/100)**2);
- const b=estimate(h,w,it.sex);for(const k in b)b[k]+=gauss()*2;const bi=rank(it,b,'regular')[0].i;let s=bi;const r=rnd();if(r<.2)s=bi+1;else if(r<.34)s=bi-1;s=Math.max(0,Math.min(it.sizes.length-1,s));
+ const b=estimate(h,w,it.sex);for(const k of['c','w','hp','sh','ins'])b[k]+=gauss()*2;const bi=rank(it,b,'regular')[0].i;let s=bi;const r=rnd();if(r<.2)s=bi+1;else if(r<.34)s=bi-1;s=Math.max(0,Math.min(it.sizes.length-1,s));
  it.rev.push({h,w,s,kept:s===bi?rnd()<.9:rnd()<.3})}});
 
 /* ---------- state ---------- */
-const S={sex:'f',active:'w-turtle',worn:{f:{top:'w-turtle',bottom:'w-wide'},m:{top:'m-hoodie',bottom:'m-jeans'}},sel:{},adv:{},pref:'regular',plan:'pro',lang:'en',cart:[],ev:[],acc:'#195176',rad:'14px',fin:'chrome',
+const S={sex:'f',active:'w-turtle',worn:{f:{top:'w-turtle',bottom:'w-wide'},m:{top:'m-hoodie',bottom:'m-jeans'}},sel:{},adv:{},pref:'regular',plan:'pro',lang:'en',cart:[],ev:[],acc:'#195176',rad:'14px',fin:'white',
  store:0,stores:['Your Store','Your Store Outlet'],langsOn:['en','it'],meas:{}};
 const log=(e,x={})=>{S.ev.push({e,t:Date.now(),...x});checkTasks(e,x)};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),2400)};
@@ -460,7 +468,8 @@ const PLAN_RANK={standard:0,pro:1,max:2};const has=n=>PLAN_RANK[S.plan]>=PLAN_RA
 const worn=()=>S.worn[S.sex];
 const act=()=>byId[S.active];
 
-function bodyNow(){const hh=+$('#h').value,ww=+$('#w').value;const known=hh>=140&&hh<=210&&ww>=40&&ww<=160;
+const okHW=(h,w)=>h>=140&&h<=210&&w>=35&&w<=200;
+function bodyNow(){const hh=+$('#h').value,ww=+$('#w').value;const known=okHW(hh,ww);
  const h=known?hh:S.sex==='m'?178:166,w=known?ww:S.sex==='m'?74:60;const b=estimate(h,w,S.sex);
  if(has('pro'))for(const k in S.meas)if(S.meas[k])b[k]=S.meas[k];return{h,w,known,b}}
 function sizeOf(it){if(S.sel[it.id]!=null)return S.sel[it.id];if(S.adv[it.id])return S.adv[it.id].i;return rank(it,bodyNow().b,S.pref)[0].i}
@@ -507,7 +516,8 @@ function renderOutfit(){const w=worn(),ids=[w.top,w.bottom].filter(Boolean);
  $('#outfit').innerHTML='<h3>Your outfit</h3>'+ids.map(id=>{const it=byId[id],i=sizeOf(it);return`<div class="oi"><span>${esc(it.name)} · <b>${esc(it.sizes[i])}</b>${S.adv[id]&&S.adv[id].i===i?' <span class="note">(our pick)</span>':''}</span><span>€${it.price}</span><button class="x" data-off="${it.cat}" aria-label="Take off ${esc(it.name)}">✕</button></div>`}).join('')+`<button class="go alt" id="addOutfit">Add outfit to cart · €${tot}</button>`}
 function fitNow(){const w=worn(),ids=[w.top,w.bottom].filter(Boolean),bn=bodyNow();
  $('#fitTitle').textContent=ids.length?ids.map(id=>`${byId[id].name.split(' ').slice(-1)[0]} ${byId[id].sizes[sizeOf(byId[id])]}`).join(' + '):'Your mannequin';
- $('#fitSub').textContent=bn.known?`Shaped to ${bn.h} cm, ${bn.w} kg · drag to turn`:'Sample body. Enter your height and weight to shape it to you';
+ const hh=+$('#h').value,ww=+$('#w').value,typed=hh||ww;
+ $('#fitSub').textContent=bn.known?`Shaped to ${bn.h} cm, ${bn.w} kg · drag to turn`:typed?'Height 140–210 cm and weight 35–200 kg, please. Showing a sample body.':'Sample body. Enter your height and weight to shape it to you';
  dispatchEvent(new Event('sr:fit'))}
 window.SR={fit(){const bn=bodyNow(),w=worn();
  return{h:bn.h,w:bn.w,sex:S.sex,fin:S.fin,b:bn.b,known:bn.known,
@@ -560,7 +570,7 @@ function paintAdvice(a){const it=act();
  $('#res').hidden=false}
 function showAdvice(){const h=+$('#h').value,w=+$('#w').value;$('#err').textContent='';
  if(!h||!w){$('#err').textContent='Please enter your height and weight.';return}
- if(h<140||h>210||w<40||w>160){$('#err').textContent='Height 140–210 cm and weight 40–160 kg, please.';return}
+ if(!okHW(h,w)){$('#err').textContent='Height 140–210 cm and weight 35–200 kg, please.';return}
  const it=act(),a=advise(it,h,w);S.adv[it.id]=a;S.sel[it.id]=a.i;paintAdvice(a);$('#fb').hidden=true;renderSizes();renderOutfit();
  log('result',{size:a.size,pref:S.pref,prod:it.id,cat:it.cat});try{localStorage.setItem('sr-hw',JSON.stringify({h,w}))}catch(e){}}
 
@@ -572,14 +582,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.off){worn()[t.dataset.off]=null;renderWard();renderOutfit();fitNow();return}
  if(t.dataset.s){S.sel[S.active]=+t.dataset.s;renderSizes();renderOutfit();return}
  if(t.dataset.p){S.pref=t.dataset.p;$$('#pref button').forEach(b=>b.setAttribute('aria-pressed',b===t));log('pref',{pref:S.pref});if(S.adv[S.active])showAdvice();else fitNow();return}
- if(t.dataset.sex){S.sex=t.dataset.sex;$$('#gnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sex===S.sex));const w=worn();S.active=w.top||w.bottom||ITEMS.find(x=>x.sex===S.sex).id;renderProduct();log('sex',{sex:S.sex});return}
+ if(t.dataset.sex){S.sex=t.dataset.sex;$$('#gnav button,#sexsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sex===S.sex));const w=worn();S.active=w.top||w.bottom||ITEMS.find(x=>x.sex===S.sex).id;renderProduct();log('sex',{sex:S.sex});return}
  if(t.dataset.vw){$$('#vtog button').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#pic').hidden=t.dataset.vw!=='photo';$('#fit3d').hidden=t.dataset.vw==='photo';if(t.dataset.vw==='try')log('tryon');return}
  if(t.dataset.fin){S.fin=t.dataset.fin;$$('#fins button').forEach(b=>b.setAttribute('aria-pressed',b===t));fitNow();return}
  if(t.dataset.f){toast('Thanks! Your answer makes the next advice better.');log('feedback',{f:t.dataset.f});$('#fb').hidden=true;return}
  if(t.id==='addOutfit'){const w=worn(),ids=[w.top,w.bottom].filter(Boolean);ids.forEach(id=>S.cart.push({id,size:byId[id].sizes[sizeOf(byId[id])]}));$('#cart').textContent='Cart · '+S.cart.length;toast(`Added ${ids.length} item${ids.length>1?'s':''} to cart`);log('addOutfit',{n:ids.length});return}
 });
 $('#find').onclick=showAdvice;
-['#h','#w'].forEach(s=>{$(s).addEventListener('keydown',e=>{if(e.key==='Enter')showAdvice()});$(s).addEventListener('change',fitNow)});
+['#h','#w'].forEach(s=>{$(s).addEventListener('keydown',e=>{if(e.key==='Enter')showAdvice()});$(s).addEventListener('input',()=>{clearTimeout(S._hw);S._hw=setTimeout(()=>{const h=+$('#h').value,w=+$('#w').value;$('#err').textContent=h&&w&&!okHW(h,w)?'Height 140–210 cm and weight 35–200 kg, please.':'';fitNow()},500)})});
 $('#measRow').addEventListener('input',e=>{const k=e.target.dataset.m;if(k){S.meas[k]=+e.target.value||0;clearTimeout(S._m);S._m=setTimeout(fitNow,400)}});
 $('#openMeas').onclick=()=>{$('#meas').hidden=false;const mz=MZ[act().cat];$('#howSteps').innerHTML=mz.map(k=>`<div><b>${MLBL[k]}</b>${HOW[k]}</div>`).join('');$('#howto').showModal();log('measure_help')};
 $('#closeHow').onclick=()=>$('#howto').close();
@@ -713,10 +723,50 @@ const botMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.
 const bodyMC = new MarchingCubes(R, bodyMat, false, true, 200000);
 const topMC = new MarchingCubes(R, topMat, false, true, 200000);
 const botMC = new MarchingCubes(R, botMat, false, true, 200000);
-for (const m of [bodyMC, topMC, botMC]) { m.isolation = 0; m.frustumCulled = false; life.add(m); }
+for (const m of [bodyMC, topMC, botMC]) { m.isolation = 0; }
+const bodyMesh = new THREE.Mesh(new THREE.BufferGeometry(), bodyMat), topMesh = new THREE.Mesh(new THREE.BufferGeometry(), topMat), botMesh = new THREE.Mesh(new THREE.BufferGeometry(), botMat);
+for (const m of [bodyMesh, topMesh, botMesh]) { m.frustumCulled = false; life.add(m); }
+/* Marching cubes gives a stepped triangle soup. Weld it, then Taubin-smooth it so skin and cloth read as smooth surfaces. */
+function rebuild(mc, mesh, iters) {
+  const n = mc.count, P = mc.positionArray, C = mc.colorArray, N0 = mc.normalArray, {hx, cy, hy, cz, hz} = B.box;
+  const map = new Map(), idx = new Uint32Array(n), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), nrm = new Float32Array(n * 3), cnt = new Uint16Array(n);
+  let u = 0;
+  for (let i = 0; i < n; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    const key = Math.round(x * 3e4) + ',' + Math.round(y * 3e4) + ',' + Math.round(z * 3e4);
+    let v = map.get(key);
+    if (v === undefined) { v = u++; map.set(key, v); pos[v * 3] = x * hx; pos[v * 3 + 1] = y * hy + cy; pos[v * 3 + 2] = z * hz + cz; }
+    idx[i] = v; cnt[v]++;
+    col[v * 3] += C[i * 3]; col[v * 3 + 1] += C[i * 3 + 1]; col[v * 3 + 2] += C[i * 3 + 2];
+    nrm[v * 3] += N0[i * 3] / hx; nrm[v * 3 + 1] += N0[i * 3 + 1] / hy; nrm[v * 3 + 2] += N0[i * 3 + 2] / hz;
+  }
+  for (let v = 0; v < u; v++) { const c = cnt[v]; col[v * 3] /= c; col[v * 3 + 1] /= c; col[v * 3 + 2] /= c; }
+  // neighbours (CSR) from triangle edges
+  const deg = new Uint32Array(u + 1);
+  for (let t = 0; t < n; t += 3) for (let e = 0; e < 3; e++) { deg[idx[t + e]] += 2; }
+  const off = new Uint32Array(u + 1); for (let v = 0; v < u; v++) off[v + 1] = off[v] + deg[v];
+  const nb = new Uint32Array(off[u]), fillp = off.slice(0, u);
+  for (let t = 0; t < n; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; nb[fillp[a]++] = b; nb[fillp[a]++] = c; nb[fillp[b]++] = a; nb[fillp[b]++] = c; nb[fillp[c]++] = a; nb[fillp[c]++] = b; }
+  const tmp = new Float32Array(u * 3);
+  const pass = lam => { for (let v = 0; v < u; v++) { let sx = 0, sy = 0, sz = 0; const o0 = off[v], o1 = off[v + 1], k = o1 - o0; if (!k) { tmp[v * 3] = pos[v * 3]; tmp[v * 3 + 1] = pos[v * 3 + 1]; tmp[v * 3 + 2] = pos[v * 3 + 2]; continue; }
+      for (let o = o0; o < o1; o++) { const w = nb[o] * 3; sx += pos[w]; sy += pos[w + 1]; sz += pos[w + 2]; }
+      tmp[v * 3] = pos[v * 3] + lam * (sx / k - pos[v * 3]); tmp[v * 3 + 1] = pos[v * 3 + 1] + lam * (sy / k - pos[v * 3 + 1]); tmp[v * 3 + 2] = pos[v * 3 + 2] + lam * (sz / k - pos[v * 3 + 2]); }
+    pos.set(tmp.subarray(0, u * 3)); };
+  for (let it = 0; it < iters; it++) { pass(0.5); pass(-0.53); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, u * 3), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col.slice(0, u * 3), 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeVertexNormals();
+  // keep the winding consistent with the field gradient
+  const gn = g.attributes.normal.array; let dot = 0; for (let v = 0; v < u; v += 7) dot += gn[v * 3] * nrm[v * 3] + gn[v * 3 + 1] * nrm[v * 3 + 1] + gn[v * 3 + 2] * nrm[v * 3 + 2];
+  if (dot < 0) { for (let t = 0; t < n; t += 3) { const a = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = a; } g.index.needsUpdate = true; g.computeVertexNormals(); }
+  mesh.geometry.dispose(); mesh.geometry = g;
+}
 
 /* ---------- signed-distance helpers (metres) ---------- */
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const smax = (a, b, k) => -smin(-a, -b, k);
 function roundCone(px, py, pz, P) {
   const [ax, ay, az, bx, by, bz, r1, r2] = P;
   const bax = bx - ax, bay = by - ay, baz = bz - az;
@@ -753,63 +803,87 @@ function loft(px, py, pz, L) {
 }
 
 /* ---------- mannequin ---------- */
-/* parts: 1 torso 2 shoulder 3 upper arm 4 forearm 5 hand 6 neck 7 head 9 leg 10 foot */
+/* parts: 1 torso 2 shoulder 3 upper arm 4 forearm 5 hand 6 neck 7 head 9 leg 10 foot
+   Proportions come from ANSUR II (US Army anthropometric survey, 6,068 adults): every length, breadth,
+   depth and girth below is a regression on height, weight and BMI fitted on that data. */
+const perim = (a, b) => Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)));
 function buildBody(o) {
-  const H = o.h / 100, s = H / 1.75, F = o.sex === 'f';
-  const f = Math.max(0.82, Math.min(1.65, Math.sqrt(o.w / (H * H) / 22)));
-  const C = o.b.c / 100, W = o.b.w / 100, P = o.b.hp / 100, SH = o.b.sh / 100;
-  const cr = F ? 0.74 : 0.70, cA = ell(F ? C * 0.92 : C, cr), cB = cA * cr;
-  const wA = ell(W, 0.78), wB = wA * 0.78, pA = ell(P, 0.74), pB = pA * 0.74;
-  const sx = SH * 0.47;
+  const H = o.h / 100, s = H / 1.75, F = o.sex === 'f', A = {};
+  for (const k in o.b.A) A[k] = o.b.A[k] / 100;
+  // girths the shopper typed win over the estimate: rescale those cross-sections to match
+  const fit = (a, b, G) => { const k = G / perim(a, b); return [a * k, b * k]; };
+  const [cA, cB] = fit(A.chestB / 2, A.chestD / 2, o.b.c / 100);
+  const [wA, wB] = fit(A.waistB / 2, A.waistD / 2, o.b.w / (F ? 0.92 : 0.97) / 100);
+  const [pA, pB] = fit(A.hipB / 2, A.buttD / 2, o.b.hp / 100);
+  const sh = (o.b.sh - (F ? 2.5 : 3)) / 100, sx = sh / 2;
+  const neckR = A.neck / (2 * Math.PI), y = {acr: A.acrH, chest: A.chestH, waist: A.waistH, butt: A.buttH, crotch: A.crotch, knee: A.kneeH};
+  y.chest = Math.min(y.chest, y.acr - 0.09); y.waist = Math.min(y.waist, y.chest - 0.12); y.butt = Math.min(y.butt, y.waist - 0.1); y.crotch = Math.min(y.crotch, y.butt - 0.04);
+  const f = Math.max(0.8, Math.min(1.6, Math.sqrt(o.w / (H * H) / 22)));
   const L = [
-    [0.462 * H, pA * 0.8, pB * 0.88, -0.004], [0.53 * H, pA, pB, -0.012], [0.62 * H, wA, wB, 0.002],
-    [0.69 * H, (wA + cA) / 2, (wB + cB) / 2, 0.006], [0.725 * H, cA, cB, 0.008],
-    [0.762 * H, Math.max(cA * 0.97, sx * 0.88), cB * 0.94, 0.002], [0.8 * H, sx * 0.82, cB * 0.72, -0.008],
-    [0.826 * H, 0.058 * s * f, 0.054 * s * f, -0.01]];
-  const prims = [], J = {L, sx, H, s, f, F, pA, pB, wA, wB, cA, cB};
+    [y.crotch + 0.015, pA * 0.86, pB * 0.86, -0.008],
+    [y.butt, pA, pB, -0.012],
+    [y.butt + (y.waist - y.butt) * 0.55, (pA + wA) / 2 * 1.02, (pB + wB) / 2, -0.004],
+    [y.waist, wA, wB, 0.003],
+    [y.waist + (y.chest - y.waist) * 0.55, wA + (cA - wA) * 0.7, wB + (cB - wB) * (F ? 0.45 : 0.7), 0.008],
+    [y.chest, cA, cB, F ? 0.01 : 0.014],
+    [y.chest + (y.acr - y.chest) * 0.5, Math.max(cA * 1.0, sx * 0.86), cB * (F ? 0.82 : 0.92), 0.004],
+    [y.acr - 0.025, sx * 0.72, cB * 0.64, -0.01],
+    [y.acr + 0.01, sx * 0.42, cB * 0.5, -0.013],
+    [y.acr + 0.045, neckR * 1.15, neckR * 1.08, -0.014]];
+  const prims = [], J = {L, sx, H, s, f, F, pA, pB, wA, wB, cA, cB, y};
   const add = (t, part, k, P, bb) => prims.push({t, part, k, P, bb});
   const rc = (part, k, P) => { const m = Math.max(P[6], P[7]); add(0, part, k, P, [Math.min(P[0], P[3]) - m, Math.max(P[0], P[3]) + m, Math.min(P[1], P[4]) - m, Math.max(P[1], P[4]) + m, Math.min(P[2], P[5]) - m, Math.max(P[2], P[5]) + m]); };
   const el = (part, k, P) => add(1, part, k, P, [P[0] - P[3], P[0] + P[3], P[1] - P[4], P[1] + P[4], P[2] - P[5], P[2] + P[5]]);
   const both = fn => { fn(1); fn(-1); };
   const amax = Math.max(...L.map(l => l[1])), bmax = Math.max(...L.map(l => l[2]));
-  add(2, 1, 0.03, L, [-amax, amax, L[0][0] - 0.02, L[L.length - 1][0] + 0.02, -bmax - 0.02, bmax + 0.02]);
-  both(sg => el(1, 0.045, [sg * 0.068 * s * Math.sqrt(P / 0.96), 0.512 * H, -pB * 0.5, 0.082 * s * f, 0.088 * s, 0.074 * s * f]));
-  if (F) both(sg => el(1, 0.035, [sg * 0.08 * s, 0.712 * H, cB * 0.62, 0.068 * s * f, 0.062 * s * f, 0.058 * s * f]));
-  else both(sg => el(1, 0.05, [sg * 0.075 * s, 0.73 * H, cB * 0.55, 0.08 * s * f, 0.05 * s, 0.045 * s * f]));
-  both(sg => rc(2, 0.045, [0, 0.818 * H, -0.014, sg * sx * 0.92, 0.786 * H, -0.01, 0.054 * s * f, 0.046 * s * f]));
-  const a = 0.2, a2 = 0.13;
-  J.S = [sx, 0.79 * H, -0.004];
-  J.E = [J.S[0] + Math.sin(a) * 0.186 * H, J.S[1] - Math.cos(a) * 0.186 * H, -0.014];
-  J.Wr = [J.E[0] + Math.sin(a2) * 0.15 * H, J.E[1] - Math.cos(a2) * 0.15 * H, 0.02];
-  J.uR = 0.045 * s * f; J.fR = 0.036 * s * Math.sqrt(f); J.wR = 0.024 * s;
+  add(2, 1, 0.03, L, [-amax, amax, L[0][0] - 0.02, L[L.length - 1][0] + 0.02, -bmax - 0.03, bmax + 0.03]);
+  // glutes; bust (women) as soft volumes inside the chest depth
+  both(sg => el(1, 0.05, [sg * pA * 0.45, y.butt + 0.005, -pB * 0.42, pA * 0.5, 0.085 * s, pB * 0.62]));
+  if (F) { const bz = cB * 0.38, br = Math.max(0.045, (o.b.c - o.b.w * 1.02) / 100 * 0.33 + 0.035);
+    both(sg => el(1, 0.04, [sg * cA * 0.42, y.chest + 0.008, bz, br * 1.05, br * 0.9, br * 0.95])); }
+  // trapezius from neck to the shoulder tip, then the deltoid cap
+  const delt = Math.max(0.03, Math.min(0.065, (A.bidelt - sh) / 2));
+  J.S = [sx, y.acr - 0.03, -0.012];
+  both(sg => { rc(2, 0.05, [sg * neckR * 0.6, y.acr + 0.02, -0.018, sg * sx * 0.9, y.acr - 0.022, -0.014, 0.03 * s, 0.032 * s * Math.sqrt(f)]);
+    el(2, 0.035, [sg * (sx + delt * 0.1), y.acr - 0.05, -0.008, delt * 0.85, 0.058 * s, delt * 0.95]); });
+  // arms in a relaxed A-pose; lengths from stature, girths from ANSUR biceps / forearm / wrist
+  const ua = 0.186 * H, fa = 0.146 * H, a1 = 0.17, a2 = 0.11;
+  J.uR = A.bic / (2 * Math.PI) * 0.8; J.fR = A.fore / (2 * Math.PI) * 0.92; J.wR = A.wrist / (2 * Math.PI) * 0.95;
+  J.E = [J.S[0] + Math.sin(a1) * ua, J.S[1] - Math.cos(a1) * ua, -0.022];
+  J.Wr = [J.E[0] + Math.sin(a2) * fa, J.E[1] - Math.cos(a2) * fa, 0.012];
   both(sg => {
     const S = [sg * J.S[0], J.S[1], J.S[2]], E = [sg * J.E[0], J.E[1], J.E[2]], Wr = [sg * J.Wr[0], J.Wr[1], J.Wr[2]];
-    el(3, 0.03, [S[0] + sg * 0.008, S[1] - 0.01, S[2], 0.052 * s * f, 0.06 * s, 0.052 * s * f]);
-    rc(3, 0.025, [...S, ...E, J.uR, 0.034 * s * Math.sqrt(f)]);
-    rc(4, 0.02, [...E, ...Wr, J.fR, J.wR]);
-    el(4, 0.03, [E[0] + sg * 0.012, E[1] - 0.05 * s, E[2] + 0.004, 0.036 * s * f, 0.06 * s, 0.036 * s * f]);
-    el(5, 0.018, [Wr[0] + sg * Math.sin(a2) * 0.05 * s, Wr[1] - 0.055 * s, Wr[2] + 0.008, 0.021 * s, 0.058 * s, 0.038 * s]);
-    rc(5, 0.012, [Wr[0] + sg * 0.012 * s, Wr[1] - 0.02 * s, Wr[2] + 0.03 * s, Wr[0] + sg * 0.018 * s, Wr[1] - 0.06 * s, Wr[2] + 0.04 * s, 0.01 * s, 0.008 * s]);
+    rc(3, 0.03, [...S, ...E, J.uR * 1.02, J.uR * 0.72]);
+    el(3, 0.04, [S[0] + (E[0] - S[0]) * 0.45, S[1] + (E[1] - S[1]) * 0.45, S[2] + 0.006, J.uR * 0.9, ua * 0.3, J.uR * 0.95]);
+    rc(4, 0.025, [...E, ...Wr, J.fR * 0.95, J.wR]);
+    el(4, 0.04, [E[0] + (Wr[0] - E[0]) * 0.28, E[1] + (Wr[1] - E[1]) * 0.28, E[2] + 0.004, J.fR * 1.05, fa * 0.26, J.fR * 0.95]);
+    // hand: palm, fingers together, thumb
+    const hd = 0.108 * H, dx = sg * Math.sin(a2), dy = -Math.cos(a2);
+    el(5, 0.015, [Wr[0] + dx * hd * 0.28, Wr[1] + dy * hd * 0.28, Wr[2] + 0.006, 0.014 * s, hd * 0.3, 0.042 * s]);
+    rc(5, 0.012, [Wr[0] + dx * hd * 0.5, Wr[1] + dy * hd * 0.5, Wr[2] + 0.006, Wr[0] + dx * hd * 0.92, Wr[1] + dy * hd * 0.92, Wr[2] + 0.014, 0.0125 * s, 0.009 * s]);
+    rc(5, 0.01, [Wr[0] + dx * hd * 0.2, Wr[1] + dy * hd * 0.2, Wr[2] + 0.03 * s, Wr[0] + dx * hd * 0.45 + sg * 0.004, Wr[1] + dy * hd * 0.45, Wr[2] + 0.045 * s, 0.01 * s, 0.008 * s]);
   });
-  J.neckR = 0.05 * s * Math.sqrt(f); J.neckZ = -0.01;
-  rc(6, 0.03, [0, 0.8 * H, -0.014, 0, 0.885 * H, -0.002, J.neckR, 0.043 * s]);
-  // mannequin egg head with a soft jaw, no face
-  el(7, 0.03, [0, 0.94 * H, 0.012, 0.072 * s, 0.112 * s, 0.09 * s]);
-  el(7, 0.035, [0, 0.9 * H, 0.03 * s, 0.05 * s, 0.05 * s, 0.058 * s]);
-  J.hipX = Math.max(0.085 * s, pA * 0.48); J.kneeX = 0.094 * s + (f - 1) * 0.02; J.ankX = 0.106 * s + (f - 1) * 0.01;
-  J.thR = P * 0.1 * f; J.knR = 0.053 * s * f;
+  // neck and the mannequin egg head
+  J.neckR = neckR; J.neckZ = -0.012;
+  rc(6, 0.03, [0, y.acr - 0.01, -0.016, 0, H - 0.19 * s, 0.002, neckR, neckR * 0.9]);
+  el(7, 0.03, [0, H - 0.115 * s, 0.01, 0.073 * s, 0.115 * s, 0.093 * s]);
+  el(7, 0.035, [0, H - 0.18 * s, 0.032 * s, 0.05 * s, 0.045 * s, 0.056 * s]);
+  // legs: hip joint, knee, ankle; girths from ANSUR thigh / calf / ankle
+  J.hipX = pA * 0.48; J.kneeX = Math.max(0.085 * s, pA * 0.5); J.ankX = Math.max(0.1 * s, pA * 0.6);
+  J.thR = A.th / (2 * Math.PI); J.knR = A.calf / (2 * Math.PI) * 0.88; const caR = A.calf / (2 * Math.PI), anR = A.ankle / (2 * Math.PI) * 0.78;
+  const ankY = 0.075 * s;
   both(sg => {
     const hx = sg * J.hipX, kx = sg * J.kneeX, ax = sg * J.ankX;
-    rc(9, 0.06, [hx, 0.475 * H, -0.006, kx, 0.285 * H, 0.008, J.thR, 0.058 * s * f]);
-    el(9, 0.05, [hx * 0.97, 0.4 * H, 0.004, 0.075 * s * f, 0.11 * s, 0.078 * s * f]);
-    rc(9, 0.03, [kx, 0.285 * H, 0.008, ax, 0.05 * H, -0.006, J.knR, 0.034 * s]);
-    el(9, 0.045, [kx * 0.98, 0.215 * H, -0.022 * s, 0.056 * s * f, 0.09 * s, 0.056 * s * f]);
-    el(10, 0.02, [ax * 1.03, 0.035 * H, 0.03 * s, 0.032 * s, 0.03 * s, 0.1 * s]);
+    rc(9, 0.06, [hx, y.crotch + 0.04, -0.008, kx, y.knee, 0.006, J.thR, J.knR * 0.98]);
+    el(9, 0.05, [hx * 0.98 + sg * 0.008, y.crotch - 0.07, 0.006, J.thR * 0.96, (y.crotch - y.knee) * 0.32, J.thR * 0.95]);
+    rc(9, 0.035, [kx, y.knee, 0.006, ax, ankY, -0.01, J.knR, anR]);
+    el(9, 0.05, [kx + (ax - kx) * 0.3, y.knee - (y.knee - ankY) * 0.3, -0.018, caR * 0.98, (y.knee - ankY) * 0.24, caR * 0.95]);
+    el(10, 0.02, [ax, 0.035 * s, 0.028 * s, 0.032 * s, 0.03 * s, 0.095 * s]);
   });
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (const p of prims) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.bb[i * 2]); hi[i] = Math.max(hi[i], p.bb[i * 2 + 1]); }
   lo[1] = Math.max(lo[1], -0.01);
-  const hx = Math.max(-lo[0], hi[0], 0.3 * s) + 0.07, cy = (lo[1] + hi[1]) / 2, hy = (hi[1] - lo[1]) / 2 + 0.05, cz = (lo[2] + hi[2]) / 2, hz = (hi[2] - lo[2]) / 2 + 0.09;
+  const hx = Math.max(-lo[0], hi[0], 0.3 * s) + 0.07, cy = (lo[1] + hi[1]) / 2, hy = (hi[1] - lo[1]) / 2 + 0.05, cz = (lo[2] + hi[2]) / 2, hz = (hi[2] - lo[2]) / 2 + 0.1;
   return {prims, H, s, f, F, J, box: {hx, cy, hy, cz, hz}};
 }
 
@@ -842,11 +916,11 @@ function sampleBody(b) {
 const FIN = {
   chrome: {c: '#cfd3d8', metal: 1, rough: 0.13, cc: 0},
   black: {c: '#0d0e11', metal: 0, rough: 0.12, cc: 1},
-  white: {c: '#ecebe7', metal: 0, rough: 0.48, cc: 0.2},
+  white: {c: '#e9e7e2', metal: 0, rough: 0.38, cc: 0.35},
   light: {c: '#efcdb4', metal: 0, rough: 0.5, cc: 0.1, skin: 1},
   medium: {c: '#cf9b78', metal: 0, rough: 0.5, cc: 0.1, skin: 1},
   deep: {c: '#6b442e', metal: 0, rough: 0.45, cc: 0.15, skin: 1}};
-let fin = 'chrome';
+let fin = 'white';
 function paintBody() {
   const F = FIN[fin], bc = new THREE.Color(F.c).convertSRGBToLinear(), shoe = new THREE.Color('#ecebe5').convertSRGBToLinear(), sole = new THREE.Color('#c9c6bd').convertSRGBToLinear();
   bodyMat.metalness = F.metal; bodyMat.roughness = F.rough; bodyMat.clearcoat = F.cc; bodyMat.clearcoatRoughness = 0.08;
@@ -859,7 +933,7 @@ function paintBody() {
     pal[q * 3] = c.r; pal[q * 3 + 1] = c.g; pal[q * 3 + 2] = c.b;
     bodyMC.field[q] = -SD[q];
   }
-  bodyMC.normal_cache.fill(0); bodyMC.update();
+  bodyMC.normal_cache.fill(0); bodyMC.update(); rebuild(bodyMC, bodyMesh, 6);
 }
 
 /* ---------- garments ---------- */
@@ -872,14 +946,14 @@ let showMap = false;
 
 /* a garment returns {sd(px,py,pz,q) -> [dist, region], color(...)} built from the body and the size ease */
 function makeTop(g, partner) {
-  const {H, s, J} = B, st = g.st, e = g.ease, lv = {chest: 0.725 * H, waist: 0.62 * H, neck: 0.8 * H};
+  const {H, s, J} = B, st = g.st, e = g.ease, lv = {chest: J.y.chest, waist: J.y.waist, neck: J.y.acr - 0.01};
   const mC = e.c < 0 ? 0.0028 : rad(e.c), mW = e.w < 0 ? 0.0028 : rad(e.w), mS = e.sh == null ? mC * 0.6 : 0.003 + Math.max(0, e.sh) / 100 * 0.45;
   const tucked = st.tuck && partner, botW = partner ? partner.waistY : 0;
   const hemY = tucked ? botW - 0.05 : st.hem * H;
   const mAt = py => py >= lv.chest ? mC + (mS - mC) * Math.min(1, (py - lv.chest) / (lv.neck - lv.chest)) : py >= lv.waist ? mW + (mC - mW) * (py - lv.waist) / (lv.chest - lv.waist) : mW;
   const pm = py => { let m = mAt(py); if (partner && !tucked && py < botW + 0.03) m = Math.max(m, partner.mAt(py) + 0.006); return m; };
   // drape loft: below the chest the garment hangs instead of following the waist
-  const ys = [hemY, 0.53 * H, 0.58 * H, 0.62 * H, 0.66 * H, 0.69 * H, 0.725 * H, 0.762 * H, (st.sleeve === 'none' ? 0.745 : 0.795) * H].filter((y, i, a) => i === 0 || y > a[0] + 0.005);
+  const ys = [hemY, J.y.butt, (J.y.butt + J.y.waist) / 2, J.y.waist, J.y.waist + (J.y.chest - J.y.waist) * 0.4, J.y.waist + (J.y.chest - J.y.waist) * 0.75, J.y.chest, (J.y.chest + J.y.acr) / 2, st.sleeve === 'none' ? J.y.chest + 0.05 : J.y.acr - 0.015].sort((a, b) => a - b).filter((y, i, a) => y >= hemY - 1e-6 && (i === 0 || y > a[i - 1] + 0.006));
   const cr = ringAt(J.L, lv.chest), cm = pm(lv.chest);
   const Lg = ys.map(y => { const r = ringAt(J.L, y), m = pm(y); let a = r[0] + m, b = r[1] + m * 0.95; if (st.drape && y < lv.chest) { a = Math.max(a, (cr[0] + cm) * st.drape); b = Math.max(b, (cr[1] + cm) * st.drape * 0.97); } return [y, a, b, r[2]]; });
   const base = {tee: 0.012, polo: 0.01, hoodie: 0.014, sweater: 0.012, turtle: 0.003, tank: 0}[g.sty];
@@ -910,15 +984,15 @@ function makeTop(g, partner) {
       const part = PART[q];
       let dt = loft(px, py, pz, Lg);
       if ((part === 1 || (part === 2 && st.sleeve !== 'none') || part === 6 && py < 0.79 * H) && py < topY) { const t = SD[q] - pm(py); if (t < dt) dt = t; }
-      dt = Math.max(dt, hemY - py);
+      dt = smax(dt, hemY - py, 0.012);
       const nc = Math.max(Math.hypot(px, (pz - J.neckZ - (st.neck === 'scoop' ? 0.035 : 0)) * 1.05) - neckCutR, neckCutY - py);
-      dt = Math.max(dt, -nc);
+      dt = smax(dt, -nc, 0.01);
       let reg = 0, d = dt;
       for (const a of arms) {
         let da = 1e9;
         for (const c of a.cones) da = Math.min(da, roundCone(px, py, pz, c));
         if ((part === 3 || part === 4) && py > a.endY) da = Math.min(da, SD[q] - Math.max(0.004, sle * 0.6));
-        da = Math.max(da, (px - a.end[0]) * a.dir[0] + (py - a.end[1]) * a.dir[1] + (pz - a.end[2]) * a.dir[2]);
+        da = smax(da, (px - a.end[0]) * a.dir[0] + (py - a.end[1]) * a.dir[1] + (pz - a.end[2]) * a.dir[2], 0.01);
         if (da < d) reg = 2;
         d = smin(d, da, 0.012);
       }
@@ -937,7 +1011,7 @@ function makeTop(g, partner) {
 
 function makeBottom(g, topG) {
   const {H, s, J} = B, st = g.st, e = g.ease;
-  const waistY = (st.hi ? (st.skirt || st.leg === 'short' ? 0.6 : 0.61) : 0.575) * H, hipY = 0.53 * H, crotchY = 0.465 * H;
+  const waistY = (st.hi ? (st.skirt || st.leg === 'short' ? 0.6 : 0.61) : 0.575) * H, hipY = J.y.butt, crotchY = J.y.crotch;
   const mW = e.w < 0 ? 0.0028 : rad(e.w) + 0.002, mH = e.hp < 0 ? 0.0028 : rad(e.hp);
   const mAt = py => py >= hipY ? mH + (mW - mH) * Math.min(1, (py - hipY) / (waistY - hipY)) : mH;
   const tuckTop = topG && g.tuckIn;
@@ -948,15 +1022,15 @@ function makeBottom(g, topG) {
   if (st.leg === 'short') hemY = 0.355 * H;
   const hemR = {wide: 0.088 * s, straight: 0.079 * s, short: 0.09 * s}[st.leg] * (1 + Math.max(-0.2, Math.min(0.3, ((e.hp || 0) - 10) / 40)));
   if (!st.skirt) for (const sg of [1, -1]) {
-    const top = [sg * J.hipX * 0.9, 0.43 * H, -0.004], bot = [sg * (st.leg === 'short' ? J.hipX * 1.02 : J.ankX * 1.05 + (st.leg === 'wide' ? 0.012 : 0.004)), hemY, 0.006];
+    const top = [sg * J.hipX * 0.95, J.y.crotch - 0.03, -0.004], bot = [sg * (st.leg === 'short' ? J.hipX * 1.02 : J.ankX * 1.05 + (st.leg === 'wide' ? 0.012 : 0.004)), hemY, 0.006];
     legs.push({c: [...top, ...bot, J.thR * 0.92 + mH * 0.8 + 0.006, Math.max(hemR, st.leg === 'short' ? J.thR * 0.92 + 0.012 : J.knR * 0.7 + 0.03)], sg});
   }
   let Ls = null;
   if (st.skirt) {
-    const rw = ringAt(J.L, waistY), rh = ringAt(J.L, hipY), r4 = ringAt(J.L, 0.47 * H);
+    const rw = ringAt(J.L, waistY), rh = ringAt(J.L, hipY), r4 = ringAt(J.L, J.y.crotch + 0.02);
     const ha = rh[0] + mH, hb = rh[1] + mH;
     hemY = 0.29 * H;
-    Ls = [[hemY, ha * 1.32 + 0.03, hb * 1.5 + 0.02, rh[2]], [0.4 * H, ha * 1.15 + 0.012, hb * 1.26 + 0.01, rh[2]], [0.47 * H, Math.max(r4[0] + mH, ha * 1.03), Math.max(r4[1] + mH, hb * 1.06), rh[2]], [hipY, ha, hb, rh[2]], [waistY, rw[0] + mW, rw[1] + mW, rw[2]]];
+    Ls = [[hemY, ha * 1.32 + 0.03, hb * 1.5 + 0.02, rh[2]], [0.4 * H, ha * 1.15 + 0.012, hb * 1.26 + 0.01, rh[2]], [J.y.crotch + 0.02, Math.max(r4[0] + mH, ha * 1.03), Math.max(r4[1] + mH, hb * 1.06), rh[2]], [hipY, ha, hb, rh[2]], [waistY, rw[0] + mW, rw[1] + mW, rw[2]]];
   }
   return {
     y0: Math.max(0, hemY - 0.03), y1: waistY + 0.03, waistY, mAt: pm, hemY,
@@ -972,7 +1046,7 @@ function makeBottom(g, topG) {
         if (e.ins > 3 && py < 0.08 * H) d -= 0.004 * Math.sin(py * 260);
       }
       if (Ls && py < 0.42 * H) d -= 0.005 * Math.max(0, Math.sin(Math.atan2(px, pz) * 7)) * (0.42 * H - py) / (0.13 * H);
-      d = Math.max(d, py - waistY, hemY - py);
+      d = smax(smax(d, py - waistY, 0.01), hemY - py, 0.012);
       return [d, py > waistY - 0.035 ? 'band' : reg];
     },
     zone(py) { if (py > hipY + 0.02) return g.status.w; if (py > 0.37 * H || !g.status.ins) return g.status.hp; return g.status.ins; }
@@ -1010,7 +1084,7 @@ let G = {top: null, bottom: null}, gsig = {top: '', bottom: ''};
 function dressOne(mc, mat, g, G2, cat) {
   const field = mc.field, pal = mc.palette;
   field.fill(-0.05);
-  if (!g) { mc.normal_cache.fill(0); mc.update(); return; }
+  if (!g) { mc.normal_cache.fill(0); mc.update(); rebuild(mc, mc === topMC ? topMesh : botMesh, 0); return; }
   const fb = FAB[g.st.fab] || [0.9, 0.8]; mat.roughness = fb[0]; mat.sheen = fb[1]; mat.needsUpdate = true;
   g._base = new THREE.Color(g.col).convertSRGBToLinear(); g._b2 = new THREE.Color(g.col2 || g.col).convertSRGBToLinear();
   g._acc = new THREE.Color(g.acc || '#ffffff').convertSRGBToLinear(); g._band = g.band ? new THREE.Color(g.band).convertSRGBToLinear() : null;
@@ -1026,7 +1100,7 @@ function dressOne(mc, mat, g, G2, cat) {
         const px = (i - half) / half * hx;
         const [d, reg] = G2.sd(px, py, pz, q);
         field[q] = Math.max(-0.05, Math.min(0.05, -d));
-        if (Math.abs(d) < 0.02) {
+        if (Math.abs(d) < 0.045) {
           if (showMap && reg !== 'cord') { const z = FCL[G2.zone(py, reg)] || FCL.good; out[0] = z.r; out[1] = z.g; out[2] = z.b; }
           else colorOf(g, px, py, pz, reg, out);
           pal[q * 3] = out[0]; pal[q * 3 + 1] = out[1]; pal[q * 3 + 2] = out[2];
@@ -1034,7 +1108,7 @@ function dressOne(mc, mat, g, G2, cat) {
       }
     }
   }
-  mc.normal_cache.fill(0); mc.update();
+  mc.normal_cache.fill(0); mc.update(); rebuild(mc, mc === topMC ? topMesh : botMesh, 4);
 }
 function dress(force) {
   const st = window.SR.fit(), gs = st.garments;
@@ -1067,10 +1141,10 @@ function buildShoes() {
 }
 function place() {
   const {hx, cy, hy, cz, hz} = B.box;
-  for (const m of [bodyMC, topMC, botMC]) { m.scale.set(hx, hy, hz); m.position.set(0, cy, cz); }
   buildShoes();
-  camera.position.set(0, B.H * 0.53, B.H * 3.05);
-  camera.lookAt(0, B.H * 0.475, 0);
+  const RH = 1.84; // fixed frame, so a shorter body really looks shorter
+  camera.position.set(0, RH * 0.53, RH * 3.0);
+  camera.lookAt(0, RH * 0.475, 0);
   key.target.position.set(0, B.H * 0.5, 0); scene.add(key.target);
 }
 
@@ -1082,7 +1156,7 @@ function sync2() {
   busy.hidden = false;
   requestAnimationFrame(() => setTimeout(() => {
     const T0 = performance.now(); let force = false;
-    if (sig !== last) { B = buildBody(st); sampleBody(B); place(); last = sig; force = true; fin = st.fin; paintBody(); }
+    if (sig !== last) { B = buildBody(st); window.SRB = B; sampleBody(B); place(); last = sig; force = true; fin = st.fin; paintBody(); }
     if (st.fin !== fin) { fin = st.fin; paintBody(); }
     dress(force); busy.hidden = true; draw(); window.SRAvatarMs = performance.now() - T0;
   }, 20));
