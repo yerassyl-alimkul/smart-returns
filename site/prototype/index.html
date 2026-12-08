@@ -3,100 +3,334 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Returns prototype</title>
+<title>Smart Returns prototype v0.2</title>
+<meta name="claude:search" content="Clickable prototype of Smart Returns, a size-advice widget for small online clothing stores. A shopper types height and weight, gets one size with the reason, and tries a whole outfit on a 3D mannequin with a fit map. A plan switch shows what Standard, Pro and Max include, and a store-owner view has return stats, analytics, widget design, a savings report, API and support.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm product UI, same navy/orange as the Smart Returns deck
-   IDEA: a small clothing store's product page with our widget living on it
-   PICTURE: the product page + size widget itself, working
+   IDEA: a small clothing store's product page with our widget living on it, plus the owner's back office
+   PICTURE: a studio fitting room: a glossy 3D mannequin wearing the outfit you pick
    COLOUR and TYPE: navy #195176, orange #D9822B, card blue #E9EFF5, ground #F5F6F8; Roboto
-   LAYOUT: top switch Shopper / Store owner / Test session; store page first */
+   LAYOUT: header with plan switch; Shopper / Store owner / Test session */
 :root{color-scheme:light dark;
 --bg:light-dark(#F5F6F8,#0f1a24);--card:light-dark(#ffffff,#172634);--soft:light-dark(#E9EFF5,#1e3244);
 --ink:light-dark(#1d2a35,#e8eef4);--mute:light-dark(#5b6873,#9fb3c8);--navy:light-dark(#195176,#7fb6df);
---navyfill:#195176;--or:#D9822B;--line:light-dark(#d9e1e9,#2b4257);--red:light-dark(#B0413E,#e57d7a);--green:light-dark(#3E9B6B,#6fcf9b)}
+--navyfill:#195176;--or:#D9822B;--line:light-dark(#d9e1e9,#2b4257);--red:light-dark(#B0413E,#e57d7a);--green:light-dark(#3E9B6B,#6fcf9b);--wacc:#195176;--wrad:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:var(--navyfill);color:#fff}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px);background:var(--navyfill);color:#fff}
 .brand{font-weight:900;font-size:20px;letter-spacing:-.01em}.brand small{font-weight:400;opacity:.75;font-size:13px;margin-left:8px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:9px 16px;min-height:44px}
 .tabs button[aria-selected=true]{background:#fff;color:#195176;font-weight:700}
-.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+.plansw{display:flex;align-items:center;gap:8px;font-size:13px}
+.plansw .seg{border-color:rgba(255,255,255,.35);margin:0;flex:none}.plansw .seg button{color:#fff;padding:6px 12px;min-height:40px;white-space:nowrap}
+.plansw .seg button[aria-pressed=true]{background:#fff;color:#195176}
+.wrap{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 56px}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-/* store */
-.store{background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
-.storebar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
-.storebar b{font-size:18px}.storebar nav{display:flex;gap:16px;color:var(--mute);font-size:14px;flex-wrap:wrap}
-.cart{margin-left:auto;font-size:14px;background:var(--soft);padding:6px 12px;border-radius:999px}
-.prod{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:clamp(18px,3vw,36px)}
-.pic{background:var(--soft);border-radius:14px;display:grid;place-items:center;aspect-ratio:1/1;position:relative}
-.pic svg{width:78%;height:auto}
-.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.thumbs button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
-.thumbs button[aria-pressed=true]{border-color:var(--navy);font-weight:700}
-h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
-.price{font-size:22px;font-weight:700;margin-bottom:18px}
-.lbl{font-size:14px;color:var(--mute);margin:14px 0 6px}
-.sizes{display:flex;gap:8px;flex-wrap:wrap}
-.sizes button{min-width:56px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:500;position:relative}
-.sizes button[aria-pressed=true]{background:var(--navyfill);color:#fff;border-color:var(--navyfill)}
-.sizes button .tag{position:absolute;top:-9px;right:-6px;background:var(--or);color:#fff;font-size:11px;padding:1px 6px;border-radius:999px;font-weight:700}
-.widget{margin-top:18px;border:1.5px solid var(--navy);border-radius:14px;padding:16px;background:var(--card)}
-.widget .wh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.widget .wh b{color:var(--navy)}.powered{font-size:12px;color:var(--mute)}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
-input[type=number]{font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);width:100%;min-height:46px}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
 .seg button{flex:1;border:0;background:transparent;padding:10px 6px;min-height:44px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--soft);color:var(--navy);font-weight:700}
-.go{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:10px;background:var(--navyfill);color:#fff;font-weight:700;font-size:16px}
-.go.alt{background:var(--or)}
-.link{background:none;border:0;color:var(--navy);text-decoration:underline;padding:8px 0;min-height:44px;font-size:14px}
-.err{color:var(--red);font-size:14px;margin-top:6px}
-.result{margin-top:14px;background:var(--soft);border-radius:12px;padding:14px}
-.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.big strong{font-size:44px;line-height:1;color:var(--navy);font-weight:900}
-.conf{font-size:14px;color:var(--mute)}
-.why{margin:10px 0 0;font-size:15px}
-.why b{color:var(--navy)}
-.zones{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
-.zones svg{width:110px;height:auto}
-.zl{display:grid;gap:8px}
-.z{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:8px;font-size:13px}
-.scale{display:grid;grid-template-columns:repeat(3,1fr);border-radius:999px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
-.scale span{text-align:center;font-size:12px;padding:3px 0;color:var(--mute)}
-.scale span.on{background:var(--navyfill);color:#fff;font-weight:700}
-.fb{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
-.fb button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#195176;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw}
 .toast.show{opacity:1}
-dialog{border:0;border-radius:16px;padding:22px;max-width:520px;width:92vw;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(10,25,40,.5)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-.steps div{background:var(--soft);border-radius:10px;padding:10px;font-size:14px}
-.steps b{display:block;color:var(--navy)}
-/* owner */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.kpi strong{display:block;font-size:clamp(26px,3vw,36px);font-weight:900;color:var(--navy);line-height:1.1}
+</style>
+<header class="top">
+  <div class="brand">Smart Returns<small>clickable prototype · v0.2</small></div>
+  <div class="plansw"><span>Store plan</span><div class="seg" id="planpick"><button data-plan="standard" aria-pressed="false">Standard €15</button><button data-plan="pro" aria-pressed="true">Pro €29</button><button data-plan="max" aria-pressed="false">Max €59</button></div></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-shop" aria-selected="true" data-v="shop">Shopper</button>
+    <button role="tab" id="t-owner" aria-selected="false" data-v="owner">Store owner</button>
+    <button role="tab" id="t-test" aria-selected="false" data-v="test">Test session</button>
+  </div>
+</header>
+
+<main class="wrap">
+<style>
+.store{background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.storebar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line)}
+.storebar b{font-size:18px}.storebar nav{display:flex;gap:4px;flex-wrap:wrap}
+.storebar nav button{border:0;background:none;color:var(--mute);font-size:14px;padding:8px 10px;min-height:40px;border-radius:8px}
+.storebar nav button[aria-pressed=true]{color:var(--navy);font-weight:700;background:var(--soft)}
+.cart{margin-left:auto;font-size:14px;background:var(--soft);padding:6px 12px;border-radius:999px}
+.planbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 22px;border-bottom:1px solid var(--line);background:var(--soft);font-size:13px;color:var(--mute)}
+.planbar b{color:var(--navy)}
+.feat{display:inline-flex;gap:6px;flex-wrap:wrap}
+.feat span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.feat span.off{opacity:.45;text-decoration:line-through}
+.prod{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3.5vw,44px);padding:clamp(16px,3vw,32px)}
+.vtog{display:flex;gap:6px;margin-bottom:10px}
+.vtog button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px}
+.vtog button[aria-pressed=true]{background:var(--navyfill);border-color:var(--navyfill);color:#fff;font-weight:700}
+.pic{background:var(--soft);border-radius:14px;display:grid;place-items:center;aspect-ratio:1/1}
+.pic svg{width:72%;height:auto}
+.fit3d{position:relative;aspect-ratio:4/5;max-height:80vh;width:100%;border-radius:14px;overflow:hidden;background:radial-gradient(120% 75% at 50% 28%,light-dark(#ffffff,#33485c) 0%,light-dark(#e4e7eb,#16222e) 72%)}
+.stage{position:absolute;inset:0}.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
+.fit-top{position:absolute;left:14px;top:12px;right:120px;display:flex;flex-direction:column;pointer-events:none}
+.fit-top b{font-size:17px;color:var(--navy)}.fit-top span{font-size:13px;color:var(--mute)}
+.fit-busy{position:absolute;inset:auto 0 50% 0;text-align:center;font-size:14px;color:var(--mute)}
+.fit-legend{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.fit-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fit-bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.seg.sm{margin:0;background:var(--card)}.seg.sm button{min-height:40px;padding:6px 10px;font-size:13px;flex:none}
+.fins{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:6px 8px;align-items:center}
+.fins button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;padding:0}
+.fins button[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--card) inset}
+.chip{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:6px 14px;font-size:13px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.ward{margin-top:14px}
+.ward h3{font-size:14px;color:var(--mute);font-weight:500;margin:10px 0 6px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.wi{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 6px;min-height:44px;font-size:13px;text-align:center;position:relative}
+.wi svg{width:54px;height:54px}
+.wi b{font-weight:500;line-height:1.2}.wi small{color:var(--mute)}
+.wi[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy) inset}
+.wi .on{position:absolute;top:6px;right:6px;background:var(--green);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px}
+.wi.act{background:var(--soft)}
+h1{font-size:clamp(24px,2.8vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.price{font-size:22px;font-weight:700;margin-bottom:12px}
+.lbl{font-size:14px;color:var(--mute);margin:14px 0 6px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes button{min-width:54px;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:500;position:relative}
+.sizes button[aria-pressed=true]{background:var(--navyfill);color:#fff;border-color:var(--navyfill)}
+.sizes button .tag{position:absolute;top:-9px;right:-6px;background:var(--or);color:#fff;font-size:11px;padding:1px 6px;border-radius:999px;font-weight:700}
+.details{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;color:var(--mute)}.details li::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:9px;vertical-align:middle}
+.widget{margin-top:16px;border:1.5px solid var(--wacc);border-radius:var(--wrad);padding:16px;background:var(--card)}
+.widget .wh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.widget .wh b{color:var(--wacc)}.powered{font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:center}
+#lang{font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);min-height:32px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.row.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input[type=number],input[type=text],input[type=email],select.in{font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);width:100%;min-height:46px}
+.go{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:calc(var(--wrad) - 4px);background:var(--wacc);color:#fff;font-weight:700;font-size:16px}
+.go.alt{background:var(--or)}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;padding:8px 0;min-height:44px;font-size:14px;text-align:left}
+.err{color:var(--red);font-size:14px;margin-top:6px}
+.result{margin-top:14px;background:var(--soft);border-radius:12px;padding:14px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.big strong{font-size:44px;line-height:1;color:var(--wacc);font-weight:900}
+.conf{font-size:14px;color:var(--mute)}
+.why{margin:10px 0 0;font-size:15px}.why b{color:var(--navy)}
+.flag{margin-top:10px;border-left:4px solid var(--or);background:var(--card);padding:8px 10px;border-radius:6px;font-size:14px}
+.zl{display:grid;gap:6px;margin-top:8px}
+.z{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;background:var(--card);border-radius:8px;padding:7px 10px}
+.z b{font-weight:500}.z small{color:var(--mute);display:block}
+.st{font-weight:700;white-space:nowrap}.st i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.fb{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.fb button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
+.outfit{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.outfit h3{margin:0 0 6px;font-size:15px}
+.oi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.oi:last-of-type{border-bottom:0}
+.x{border:1px solid var(--line);background:var(--card);border-radius:8px;min-width:40px;min-height:40px}
+@media(max-width:860px){.prod{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fit3d{aspect-ratio:3/4}.z{grid-template-columns:70px minmax(0,1fr)}.z .st{grid-column:2}.row.r3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-shop">
+  <div class="store">
+    <div class="storebar"><b id="storeName">Your Store</b><nav id="gnav"><button data-sex="f" aria-pressed="true">Women</button><button data-sex="m" aria-pressed="false">Men</button></nav><span class="cart" id="cart">Cart · 0</span></div>
+    <div class="planbar"><span>This store is on <b id="planName">Pro</b>:</span><span class="feat" id="featList"></span></div>
+    <div class="prod">
+      <div>
+        <div class="vtog" id="vtog"><button data-vw="try" aria-pressed="true">On the mannequin · 3D</button><button data-vw="photo" aria-pressed="false">Product photo</button></div>
+        <div class="pic" id="pic" hidden></div>
+        <div class="fit3d" id="fit3d">
+          <div class="stage" id="fitStage"></div>
+          <div class="fit-top"><b id="fitTitle">Your outfit</b><span id="fitSub">Enter your height and weight to shape the mannequin to you</span></div>
+          <div class="fit-busy" id="fitBusy">Building the mannequin…</div>
+          <div class="fit-legend" id="fitLegend" hidden><span><i style="background:#d8453c"></i>Tight</span><span><i style="background:#e8a15a"></i>Snug</span><span><i style="background:#3e9b6b"></i>Good</span><span><i style="background:#4f86c6"></i>Loose</span><span><i style="background:#9b6bd0"></i>Too short / long</span></div>
+          <div class="fit-bar">
+            <div class="fins" id="fins" aria-label="Mannequin finish">
+              <button data-fin="chrome" aria-label="Chrome" aria-pressed="true" style="background:linear-gradient(135deg,#f4f6f8,#8d939a 55%,#e3e6ea)"></button>
+              <button data-fin="black" aria-label="Gloss black" aria-pressed="false" style="background:radial-gradient(circle at 35% 30%,#6b7078,#0c0d10 60%)"></button>
+              <button data-fin="white" aria-label="Matte white" aria-pressed="false" style="background:#eeece8"></button>
+              <button data-fin="light" aria-label="Light skin" aria-pressed="false" style="background:#f1cfb6"></button>
+              <button data-fin="medium" aria-label="Medium skin" aria-pressed="false" style="background:#d6a280"></button>
+              <button data-fin="deep" aria-label="Deep skin" aria-pressed="false" style="background:#6e4630"></button>
+            </div>
+            <div class="seg sm" id="views"><button data-rot="0">Front</button><button data-rot="90">Side</button><button data-rot="180">Back</button></div>
+            <button class="chip" id="fitMap" aria-pressed="false">Fit map</button>
+          </div>
+        </div>
+        <div class="ward" id="ward"></div>
+        <p class="note" id="wardNote">Tap a top and a bottom to wear them together. The widget sizes the piece you tapped last.</p>
+      </div>
+      <div>
+        <h1 id="pname"></h1>
+        <div class="price" id="pprice"></div>
+        <div class="lbl">Size</div>
+        <div class="sizes" id="sizes"></div>
+        <div class="widget" id="widget">
+          <div class="wh"><b data-t="find">Find your best fit</b><span class="powered">by Smart Returns<select id="lang" aria-label="Widget language"></select></span></div>
+          <div class="row">
+            <label class="f"><span data-t="h">Height (cm)</span><input type="number" id="h" inputmode="numeric" min="140" max="210" placeholder="e.g. 178"></label>
+            <label class="f"><span data-t="w">Weight (kg)</span><input type="number" id="w" inputmode="numeric" min="40" max="160" placeholder="e.g. 72"></label>
+          </div>
+          <div class="lbl" style="margin-top:12px" data-t="pref">How do you like clothes to fit?</div>
+          <div class="seg" id="pref">
+            <button data-p="slim" aria-pressed="false" data-t="close">Close</button>
+            <button data-p="regular" aria-pressed="true" data-t="reg">Regular</button>
+            <button data-p="relaxed" aria-pressed="false" data-t="rel">Relaxed</button>
+          </div>
+          <button class="link" id="openMeas"></button>
+          <div id="meas" hidden><div class="row r3" id="measRow"></div><p class="note">Optional. Leave empty if you have no tape: height and weight are enough.</p></div>
+          <div class="err" id="err" role="alert"></div>
+          <button class="go" id="find" data-t="show">Show my size</button>
+          <div class="result" id="res" hidden aria-live="polite">
+            <div class="big"><strong id="rsize"></strong><span class="conf" id="rconf"></span></div>
+            <p class="why" id="rwhy"></p>
+            <div class="flag" id="rflag" hidden></div>
+            <button class="link" id="showZones"></button>
+            <div class="zl" id="zl" hidden></div>
+            <button class="go alt" id="add" data-t="add">Add size to cart</button>
+            <div class="fb" id="fb" hidden><span>After delivery: did it fit?</span><button data-f="tight">Too tight</button><button data-f="right">Just right</button><button data-f="loose">Too loose</button></div>
+          </div>
+        </div>
+        <div class="outfit" id="outfit"></div>
+        <ul class="details" id="det"></ul>
+        <p class="note">Free returns within 30 days.</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">Sample store, garments, size charts and review data made for testing; no real customers. Fit rules are hypotheses until the Stage 3 accuracy test.</p>
+</section>
+
+<style>
+.osub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.osub button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px}
+.osub button[aria-pressed=true]{background:var(--navyfill);border-color:var(--navyfill);color:#fff;font-weight:700}
+.osub button .tier{font-size:11px;margin-left:6px;opacity:.75}
+.ohead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ohead h1{color:var(--navy);margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi strong{display:block;font-size:clamp(24px,2.8vw,34px);font-weight:900;color:var(--navy);line-height:1.1}
 .kpi span{font-size:14px;color:var(--mute)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,26px);margin-top:16px}
-.panel h2{font-size:22px;margin:0 0 10px;color:var(--navy)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,24px);margin-top:14px;position:relative}
+.panel h2{font-size:20px;margin:0 0 10px;color:var(--navy)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+.hb{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hb .bar{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}.hb .bar i{display:block;height:100%;background:var(--or);border-radius:999px}
+.hb .n{text-align:right}
+.lock{position:absolute;inset:0;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(2px);display:grid;place-items:center;border-radius:14px;text-align:center;padding:20px;z-index:2}
+.lock div{max-width:380px}.lock b{display:block;font-size:18px;color:var(--navy);margin-bottom:6px}
+.btn{border:0;border-radius:10px;background:var(--navyfill);color:#fff;font-weight:700;min-height:44px;padding:8px 16px}
+.btn.ghost{background:var(--card);color:var(--navy);border:1.5px solid var(--line)}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:4px 14px;align-items:center;margin:10px 0}
 .sl input{grid-column:1/-1;width:100%;accent-color:#195176;min-height:30px}
 .sl output{text-align:right;font-weight:700;white-space:nowrap}
-.bar{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);border-radius:999px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mute);font-weight:500}
-td.n{text-align:right;white-space:nowrap}
-/* test */
+.pbar{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--or);border-radius:999px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw button{width:40px;height:40px;border-radius:10px;border:2px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+pre{background:light-dark(#0f1a24,#0a121a);color:#dbe7f2;border-radius:10px;padding:12px;overflow-x:auto;font:13px/1.5 'Roboto Mono',monospace;margin:8px 0}
+.storelist{display:grid;gap:8px}
+.storerow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.storerow[aria-current=true]{border-color:var(--navy);background:var(--soft)}
+.chatbox{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;height:320px}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:8px 12px;border-radius:12px;font-size:14px}
+.msg.me{align-self:flex-end;background:var(--navyfill);color:#fff}.msg.them{align-self:flex-start;background:var(--soft)}
+.chatin{display:flex;gap:8px;padding:8px;border-top:1px solid var(--line)}
+.chatin input{flex:1}
+.badge{display:inline-block;background:var(--or);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:2px 10px}
+.check{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.check input{width:22px;height:22px;accent-color:#3E9B6B}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:110px minmax(0,1fr) 44px}}
+</style>
+<section id="v-owner" hidden>
+  <div class="ohead"><h1 id="ownTitle">Store owner</h1><span class="note" id="ownStore"></span></div>
+  <div class="osub" id="osub">
+    <button data-o="returns" aria-pressed="true">Return stats<span class="tier">Standard</span></button>
+    <button data-o="analytics" aria-pressed="false">Full analytics<span class="tier">Pro</span></button>
+    <button data-o="design" aria-pressed="false">Widget design &amp; languages<span class="tier">Pro</span></button>
+    <button data-o="report" aria-pressed="false">“€ saved” report<span class="tier">Max</span></button>
+    <button data-o="stores" aria-pressed="false">Stores &amp; API<span class="tier">Max</span></button>
+    <button data-o="support" aria-pressed="false">Support<span class="tier">all plans</span></button>
+  </div>
+
+  <div data-sec="returns">
+    <div class="kpis"><div class="kpi"><strong id="r1"></strong><span>orders this month</span></div><div class="kpi"><strong id="r2"></strong><span>returns</span></div><div class="kpi"><strong id="r3"></strong><span>return rate</span></div><div class="kpi"><strong id="r4"></strong><span>returns about size</span></div></div>
+    <div class="panel"><h2>Returns, last 6 months</h2><div id="rtrend"></div><p class="note">Basic stats come with every plan. Sample numbers.</p></div>
+  </div>
+
+  <div data-sec="analytics" data-need="pro" hidden>
+    <div class="panel"><h2>By product</h2><div style="overflow-x:auto"><table><thead><tr><th>Product</th><th class="n">Advices</th><th class="n">Orders</th><th class="n">Returns</th><th class="n">About size</th><th class="n">Return rate</th><th class="n">With advice</th></tr></thead><tbody id="atab"></tbody></table></div><p class="note">“With advice” = return rate on orders where the shopper used the widget. Sample numbers.</p></div>
+    <div class="cols">
+      <div class="panel"><h2>Why items come back</h2><div id="areas"></div></div>
+      <div class="panel"><h2>Which sizes come back</h2><div id="asizes"></div></div>
+    </div>
+  </div>
+
+  <div data-sec="design" data-need="pro" hidden>
+    <div class="cols">
+      <div class="panel"><h2>Your colours</h2>
+        <div class="lbl">Accent colour</div>
+        <div class="sw" id="accSw"></div>
+        <label class="f" style="margin-top:10px">Or pick any colour<input type="color" id="accPick" value="#195176" style="width:80px;height:44px;border:0;background:none"></label>
+        <div class="lbl">Corners</div>
+        <div class="seg" id="radSeg" style="max-width:320px"><button data-rad="4px" aria-pressed="false">Square</button><button data-rad="14px" aria-pressed="true">Rounded</button><button data-rad="24px" aria-pressed="false">Soft</button></div>
+        <p class="note">Changes show on the Shopper tab at once.</p>
+      </div>
+      <div class="panel"><h2>Widget languages</h2><div id="langCfg"></div><p class="note" id="langNote"></p></div>
+    </div>
+  </div>
+
+  <div data-sec="report" data-need="max" hidden>
+    <div class="kpis"><div class="kpi"><strong id="k1"></strong><span>saved this month</span></div><div class="kpi"><strong id="k2"></strong><span>returns avoided</span></div><div class="kpi"><strong id="k3"></strong><span>your plan</span></div><div class="kpi"><strong id="k4"></strong><span>saved per € paid</span></div></div>
+    <div class="cols">
+      <div class="panel"><h2>Your store's numbers</h2><div id="sliders"></div></div>
+      <div class="panel"><h2>This month's report</h2><table><tbody id="sess"></tbody></table><div class="lbl">Saved vs plan price (full bar = 4× the price)</div><div class="pbar"><i id="pbar"></i></div><p class="note" id="pnote"></p><button class="btn ghost" id="copyRep" style="margin-top:10px">Copy report</button></div>
+    </div>
+    <p class="note">Formula: orders × widget use × return rate × size share × returns avoided × loss per return. Defaults are the plan assumptions; avoided returns stay untested until the Stage 3 A/B test.</p>
+  </div>
+
+  <div data-sec="stores" data-need="max" hidden>
+    <div class="cols">
+      <div class="panel"><h2>Your stores</h2><div class="storelist" id="storeList"></div>
+        <div class="row" style="grid-template-columns:minmax(0,1fr) auto;align-items:end"><label class="f">New store name<input type="text" id="newStore" placeholder="e.g. Your Store Kids"></label><button class="btn" id="addStore">Add store</button></div></div>
+      <div class="panel"><h2>API</h2>
+        <div class="lbl">Test key (sample)</div>
+        <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="apiKey" readonly><button class="btn ghost" id="revealKey">Show</button></div>
+        <div class="lbl">Ask for a size from your own app</div>
+        <pre id="apiReq"></pre><button class="btn ghost" data-copy="apiReq">Copy request</button>
+        <div class="lbl">Answer</div>
+        <pre id="apiRes"></pre>
+        <p class="note">The answer uses the item and inputs from the Shopper tab. Endpoints: POST /v1/advice · POST /v1/feedback · GET /v1/report.</p>
+      </div>
+    </div>
+  </div>
+
+  <div data-sec="support" hidden>
+    <div class="cols">
+      <div class="panel" id="pEmail"><h2>Email support <span class="note">all plans · reply within 1 working day</span></h2>
+        <label class="f">Your email<input type="email" id="supMail" placeholder="owner@yourstore.com"></label>
+        <label class="f" style="margin-top:8px">Message<textarea id="supMsg" rows="4" style="border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:10px;font-size:16px"></textarea></label>
+        <button class="btn" id="supSend" style="margin-top:10px">Send</button><p class="note" id="supOk"></p></div>
+      <div class="panel" data-need="pro"><h2>Live chat <span id="prio"></span></h2>
+        <div class="chatbox"><div class="msgs" id="msgs"></div><form class="chatin" id="chatF"><input type="text" id="chatIn" placeholder="Ask about setup, sizes, billing…" aria-label="Chat message"><button class="btn">Send</button></form></div></div>
+    </div>
+    <div class="panel" data-need="max"><h2>Onboarding with your account manager</h2>
+      <div class="cols"><div><div class="lbl">Book a 30-minute setup call</div><div class="slots" id="slots"></div><p class="note" id="slotOk"></p></div>
+      <div><div class="lbl">Setup checklist</div><div id="checklist"></div></div></div></div>
+  </div>
+</section>
+
+<style>
 .task{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .task .num{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--navy)}
 .task.done .num{background:var(--green);color:#fff}.task.fail .num{background:var(--red);color:#fff}
@@ -106,154 +340,15 @@ td.n{text-align:right;white-space:nowrap}
 .likert{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 .likert button{width:46px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
 .likert button[aria-pressed=true]{background:var(--navyfill);color:#fff}
-textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:10px;font:inherit;font-size:16px;color:inherit}
-.scroll{overflow-x:auto}
-@media(max-width:860px){.prod{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}.task{grid-template-columns:34px minmax(0,1fr)}.task .btns{grid-column:1/-1;justify-content:flex-start}}
-@media(max-width:520px){.zones{grid-template-columns:64px minmax(0,1fr)}.zones svg{width:64px}.z{grid-template-columns:44px minmax(0,1fr)}.scale span{font-size:11px}}
-.details{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:var(--mute)}.details li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-right:10px;vertical-align:middle}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
-[hidden]{display:none!important}
-
-/* plan demo */
-.planbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;border-bottom:1px solid var(--line);background:var(--soft);font-size:13px;color:var(--mute)}
-.planbar .seg{margin:0;flex:none}.planbar .seg button{flex:none;padding:6px 12px}.planbar .pnote{flex:1 1 220px}
-#lang{margin-left:8px;font-size:13px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-/* 3D fitting room */
-.vtog{display:flex;gap:6px;margin-bottom:10px}
-.vtog button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px}
-.vtog button[aria-pressed=true]{background:var(--navyfill);border-color:var(--navyfill);color:#fff;font-weight:700}
-.fit3d{position:relative;aspect-ratio:4/5;max-height:78vh;width:100%;border-radius:14px;overflow:hidden;background:radial-gradient(110% 70% at 50% 30%,light-dark(#ffffff,#2a4258) 0%,var(--soft) 70%)}
-.stage{position:absolute;inset:0}.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
-.fit-top{position:absolute;left:14px;top:12px;right:14px;display:flex;flex-direction:column;pointer-events:none}
-.fit-top b{font-size:18px;color:var(--navy)}.fit-top span{font-size:13px;color:var(--mute)}
-.fit-busy{position:absolute;inset:auto 0 50% 0;text-align:center;font-size:14px;color:var(--mute)}
-.fit-legend{position:absolute;right:12px;top:58px;display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.fit-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.fit-bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.seg.sm{margin:0;background:var(--card)}.seg.sm button{min-height:40px;padding:6px 10px;font-size:13px}
-.skins{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:6px 8px}
-.skins button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;padding:0}
-.skins button[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--card) inset}
-.chip{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:6px 14px;font-size:13px;font-weight:700}
-.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
-@media(max-width:600px){.fit3d{aspect-ratio:3/4}.fit-bar{gap:6px}.seg.sm button{padding:6px 8px}}
+textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:10px;font-size:16px}
+@media(max-width:480px){.task{grid-template-columns:34px minmax(0,1fr)}.task .btns{grid-column:1/-1;justify-content:flex-start}}
 </style>
-</head>
-<body>
-<header class="top">
-  <div class="brand">Smart Returns<small>clickable prototype · v0.1</small></div>
-  <div class="tabs" role="tablist">
-    <button role="tab" id="t-shop" aria-selected="true" data-v="shop">Shopper</button>
-    <button role="tab" id="t-owner" aria-selected="false" data-v="owner">Store owner</button>
-    <button role="tab" id="t-test" aria-selected="false" data-v="test">Test session</button>
-  </div>
-</header>
-
-<main class="wrap">
-<!-- SHOPPER -->
-<section id="v-shop">
-  <div class="store">
-    <div class="storebar"><b>Your Store</b><nav><span>Women</span><span>Men</span><span>New in</span><span>Sale</span></nav><span class="cart" id="cart">Cart · 0</span></div>
-    <div class="planbar"><span>Demo: the store is on</span><div class="seg sm" id="planpick"><button data-plan="standard" aria-pressed="false">Standard</button><button data-plan="pro" aria-pressed="true">Pro</button><button data-plan="max" aria-pressed="false">Max</button></div><span class="pnote" id="pnoteTxt"></span></div>
-    <div class="prod">
-      <div>
-        <div class="vtog" id="vtog"><button data-vw="try" aria-pressed="true">On you · 3D</button><button data-vw="photo" aria-pressed="false">Product photo</button></div>
-        <div class="pic" id="pic" hidden></div>
-        <div class="fit3d" id="fit3d">
-          <div class="stage" id="fitStage"></div>
-          <div class="fit-top"><b id="fitTitle">Your avatar</b><span id="fitSub">Enter your height and weight to shape it to you</span></div>
-          <div class="fit-busy" id="fitBusy">Building your avatar…</div>
-          <div class="fit-legend" id="fitLegend" hidden><span><i style="background:#d8453c"></i>Tight</span><span><i style="background:#e8a15a"></i>Snug</span><span><i style="background:#3e9b6b"></i>Good</span><span><i style="background:#4f86c6"></i>Loose</span></div>
-          <div class="fit-bar">
-            <div class="seg sm" id="sex"><button data-sex="f" aria-pressed="true">Woman</button><button data-sex="m" aria-pressed="false">Man</button></div>
-            <div class="skins" id="skins" aria-label="Skin tone"><button data-skin="light" aria-label="Light skin" aria-pressed="false" style="background:#f1cfb6"></button><button data-skin="medium" aria-label="Medium skin" aria-pressed="true" style="background:#d6a280"></button><button data-skin="tan" aria-label="Tan skin" aria-pressed="false" style="background:#b07a55"></button><button data-skin="deep" aria-label="Deep skin" aria-pressed="false" style="background:#6e4630"></button></div>
-            <div class="seg sm" id="views"><button data-rot="0">Front</button><button data-rot="90">Side</button><button data-rot="180">Back</button></div>
-            <button class="chip" id="fitMap" aria-pressed="false">Fit map</button>
-          </div>
-          <noscript><p class="fit-top">3D needs JavaScript and WebGL.</p></noscript>
-        </div>
-        <div class="thumbs" id="prods"></div>
-        <ul class="details" id="det"></ul>
-      </div>
-      <div>
-        <h1 id="pname"></h1>
-        <div class="price" id="pprice"></div>
-        <div class="lbl">Size</div>
-        <div class="sizes" id="sizes"></div>
-        <div class="widget" id="widget">
-          <div class="wh"><b data-t="find">Find your best fit</b><span class="powered">by Smart Returns<select id="lang" aria-label="Widget language" hidden><option value="en">EN</option><option value="it">IT</option><option value="de">DE</option></select></span></div>
-          <div class="row">
-            <label class="f"><span data-t="h">Height (cm)</span><input type="number" id="h" inputmode="numeric" min="140" max="210" placeholder="e.g. 178"></label>
-            <label class="f"><span data-t="w">Weight (kg)</span><input type="number" id="w" inputmode="numeric" min="40" max="160" placeholder="e.g. 72"></label>
-          </div>
-          <div class="lbl" style="margin-top:12px" data-t="pref">How do you like clothes to fit?</div>
-          <div class="seg" id="pref">
-            <button data-p="tight" aria-pressed="false" data-t="close">Close</button>
-            <button data-p="regular" aria-pressed="true" data-t="reg">Regular</button>
-            <button data-p="loose" aria-pressed="false" data-t="rel">Relaxed</button>
-          </div>
-          <button class="link" id="openMeas">Add chest / waist / hips (optional) · how to measure</button>
-          <div id="meas" hidden>
-            <div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-              <label class="f">Chest (cm)<input type="number" id="mc" inputmode="numeric"></label>
-              <label class="f">Waist (cm)<input type="number" id="mw" inputmode="numeric"></label>
-              <label class="f">Hips (cm)<input type="number" id="mh" inputmode="numeric"></label>
-            </div>
-          </div>
-          <div class="err" id="err" role="alert"></div>
-          <button class="go" id="find" data-t="show">Show my size</button>
-          <div class="result" id="res" hidden aria-live="polite">
-            <div class="big"><strong id="rsize"></strong><span class="conf" id="rconf"></span></div>
-            <p class="why" id="rwhy"></p>
-            <button class="link" id="showZones">How it fits: chest, waist, hips (also shown on the 3D avatar)</button>
-            <div class="zones" id="zones" hidden>
-              <div class="zl" id="zl"></div>
-            </div>
-            <button class="go alt" id="add" data-t="add">Add size to cart</button>
-            <div class="fb" id="fb" hidden><span>After delivery: did it fit?</span><button data-f="tight">Too tight</button><button data-f="right">Just right</button><button data-f="loose">Too loose</button></div>
-          </div>
-        </div>
-        <p class="note">Free returns within 30 days.</p>
-      </div>
-    </div>
-  </div>
-  <p class="note">Sample store, sizes and 900 sample reviews made for testing; no real customers.</p>
-</section>
-
-<!-- OWNER -->
-<section id="v-owner" hidden>
-  <h1 style="color:var(--navy)">Your monthly “€ saved” report</h1>
-  <p class="note" style="margin-bottom:16px">Move the sliders to your store's numbers. Formula: orders × widget use × return rate × size share × returns avoided × €19.</p>
-  <div class="kpis">
-    <div class="kpi"><strong id="k1"></strong><span>saved this month</span></div>
-    <div class="kpi"><strong id="k2"></strong><span>returns avoided</span></div>
-    <div class="kpi"><strong id="k3"></strong><span>your plan</span></div>
-    <div class="kpi"><strong id="k4"></strong><span>saved per € paid</span></div>
-  </div>
-  <div class="cols">
-    <div class="panel">
-      <h2>Your store</h2>
-      <div id="sliders"></div>
-    </div>
-    <div class="panel">
-      <h2>This prototype session</h2>
-      <table><tbody id="sess"></tbody></table>
-      <div class="lbl">Saved vs plan price (full bar = 4× the price)</div>
-      <div class="bar"><i id="pbar"></i></div>
-      <p class="note" id="pnote"></p>
-    </div>
-  </div>
-  <p class="note">Defaults are the plan assumptions (150 orders, 35% return rate, 45% size returns, 20% avoided, €19 a return); avoided returns are untested until the Stage 3 A/B test.</p>
-</section>
-
-<!-- TEST -->
 <section id="v-test" hidden>
   <h1 style="color:var(--navy)">Usability test session</h1>
   <p class="note" style="margin-bottom:12px">For the moderator. Hand the tester the Shopper tab, read each task aloud, press Start. Tasks tick themselves when the tester does them; press “Gave up” if they stop.</p>
   <div class="panel">
     <div class="row" style="grid-template-columns:minmax(0,1fr) auto auto;align-items:end">
-      <label class="f">Tester code (no names)<input type="text" id="tid" style="font-size:16px;padding:11px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);min-height:46px" placeholder="e.g. T03"></label>
+      <label class="f">Tester code (no names)<input type="text" id="tid" placeholder="e.g. T03"></label>
       <button class="small" id="newT">New tester</button>
       <button class="small" id="copyAll">Copy all results</button>
     </div>
@@ -268,15 +363,23 @@ textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--
   </div>
   <div class="panel">
     <h2>Saved testers <span class="note" id="tcount"></span></h2>
-    <div class="scroll"><table><thead><tr><th>Tester</th><th style="text-align:right">Tasks done</th><th style="text-align:right">Avg time</th><th style="text-align:right">Ease</th><th style="text-align:right">Trust</th><th>Notes</th></tr></thead><tbody id="tlog"></tbody></table></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Tester</th><th class="n">Tasks done</th><th class="n">Avg time</th><th class="n">Ease</th><th class="n">Trust</th><th>Notes</th></tr></thead><tbody id="tlog"></tbody></table></div>
     <p class="note">Results stay in this browser only. Copy them into the team sheet after each session. Goal: 5+ testers who are not classmates.</p>
   </div>
 </section>
 </main>
 
+<style>
+dialog{border:0;border-radius:16px;padding:22px;max-width:560px;width:92vw;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,25,40,.5)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.steps div{background:var(--soft);border-radius:10px;padding:10px;font-size:14px}
+.steps b{display:block;color:var(--navy)}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
 <dialog id="howto">
   <h2 style="margin:0;color:var(--navy)">How to measure</h2>
-  <div class="steps"><div><b>Chest</b>Tape round the fullest part, under the arms.</div><div><b>Waist</b>Round the narrowest part, above the belly button.</div><div><b>Hips</b>Round the widest part, feet together.</div></div>
+  <div class="steps" id="howSteps"></div>
   <p class="note">No tape? Skip it: height and weight are enough.</p>
   <button class="go" id="closeHow">Got it</button>
 </dialog>
@@ -284,141 +387,277 @@ textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--
 
 <script>
 {
-const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let rnd=(()=>{let a=20271;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rndF=seed=>{let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+let rnd=rndF(20271);
 const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-const body=(h,w)=>({c:.29*h+.6*w,w:.25*h+.7*w-15,hp:.3*h+.55*w+3});
-const PRODUCTS=[
- {id:'sweater',name:'Cotton Crew Neck Sweater',price:49,color:'#9FB3C8',shape:'top',
-  det:['Regular fit, soft cotton knit','Model is 183 cm and wears M','Machine wash at 30°'],sizes:['XS','S','M','L','XL'],chart:{c:[86,92,99,106,114],w:[78,84,91,98,106],hp:[88,94,101,108,116]}},
- {id:'jeans',name:'Slim Straight Jeans',price:59,color:'#4c6f91',shape:'pants',
-  det:['Slim straight leg, mid rise','Size = waist in inches','98% cotton, 2% elastane'],sizes:['28','30','32','34','36'],chart:{c:[90,95,100,105,110],w:[73,78,83,88,94],hp:[92,97,102,107,112]}},
- {id:'shirt',name:'Linen Overshirt',price:65,color:'#E8A15A',shape:'top',
-  det:['Relaxed, boxy fit','Model is 178 cm and wears M','100% linen'],sizes:['S','M','L','XL'],chart:{c:[96,104,112,120],w:[92,100,108,116],hp:[98,106,114,122]}}
-];
-const zoneKey={top:'c',pants:'w'};
-const bestIdx=(p,b)=>{const k=zoneKey[p.shape];const arr=p.chart[k];let best=0,d=1e9;arr.forEach((g,i)=>{const e=g-b[k];const s=Math.abs(e-4);if(s<d){d=s;best=i}});return best};
-// sample reviews: height, weight, size bought, kept, fit feedback
-PRODUCTS.forEach(p=>{p.rev=[];for(let i=0;i<300;i++){const h=Math.round(171+gauss()*9);const bmi=23.4+gauss()*2.8;const w=Math.round(bmi*(h/100)**2);
- const bi=bestIdx(p,body(h,w));let s=bi;const r=rnd();if(r<.22)s=bi+1;else if(r<.36)s=bi-1;s=Math.max(0,Math.min(p.sizes.length-1,s));
- const kept=s===bi?rnd()<.9:rnd()<.3;const fit=s<bi?'tight':s>bi?'loose':'right';p.rev.push({h,w,s,kept,fit})}});
+const lerp=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t));
 
-const S={prod:0,size:null,pref:'regular',cart:0,advice:null,ev:[],sex:'f',plan:'pro',lang:'en'};
+/* ---------- body estimate from height and weight (cm, kg) ---------- */
+function estimate(h,w,sex){return sex==='m'
+ ?{c:.29*h+.6*w,w:.25*h+.7*w-15,hp:.3*h+.55*w+3,sh:.2*h+.13*w,ins:.455*h}
+ :{c:.27*h+.7*w,w:.25*h+.7*w-15,hp:.3*h+.55*w+12,sh:.19*h+.12*w,ins:.46*h}}
+
+/* ---------- garments: target ease per zone (cm) is the fit rule; size charts = base body + rule midpoint ---------- */
+const ZN={c:'Chest',w:'Waist',sh:'Shoulders',hp:'Hips',ins:'Leg length'};
+const STY={
+ tee:{cat:'top',z:{c:[6,12],w:[6,14],sh:[-2,3]},sleeve:'short',hem:.462,drape:.93,neck:'crew',fab:'jersey',d:'Regular fit, heavy cotton jersey'},
+ turtle:{cat:'top',z:{c:[0,6],w:[0,8],sh:[-3,2]},sleeve:'long',hem:.5,drape:0,neck:'turtle',fab:'rib',tuck:1,d:'Second-skin fit, stretch rib knit'},
+ tank:{cat:'top',z:{c:[2,8],w:[4,12]},sleeve:'none',hem:.49,drape:.9,neck:'scoop',fab:'rib',d:'Close fit, rib knit'},
+ hoodie:{cat:'top',z:{c:[14,26],w:[14,28],sh:[2,8]},sleeve:'long',hem:.452,drape:.99,neck:'hood',fab:'fleece',band:1,pocket:1,d:'Oversized fit, brushed fleece'},
+ sweater:{cat:'top',z:{c:[10,20],w:[10,22],sh:[0,5]},sleeve:'long',hem:.462,drape:.97,neck:'crew',fab:'knit',band:1,d:'Relaxed fit, chunky knit'},
+ polo:{cat:'top',z:{c:[8,14],w:[8,16],sh:[-2,3]},sleeve:'short',hem:.47,drape:.94,neck:'polo',fab:'pique',d:'Regular fit, knit piqué'},
+ jeans:{cat:'bottom',z:{w:[1,5],hp:[8,16],ins:[-2,3]},leg:'wide',fab:'denim',d:'Baggy wide leg, 100% cotton denim'},
+ wideleg:{cat:'bottom',z:{w:[1,4],hp:[4,10],ins:[-2,3]},leg:'straight',hi:1,fab:'denim',d:'High rise, wide straight leg'},
+ trousers:{cat:'bottom',z:{w:[1,5],hp:[8,16],ins:[-2,3]},leg:'wide',pleat:1,fab:'wool',d:'Wide pleated leg, wool blend'},
+ skirt:{cat:'bottom',z:{w:[1,4],hp:[4,10]},skirt:1,hi:1,fab:'wool',d:'A-line midi, wool blend'},
+ shorts:{cat:'bottom',z:{w:[1,5],hp:[5,12]},leg:'short',hi:1,fab:'wool',d:'Tailored, mid-thigh length'}};
+const BASE={f:{c:[80,86,92,100,108],w:[62,68,74,82,90],hp:[88,94,100,108,116],sh:[36,37.5,39,40.5,42],ins:79},
+            m:{c:[86,92,100,108,116],w:[72,78,86,94,102],hp:[88,94,100,106,112],sh:[41,43,45,47,49],ins:82}};
+const ITEMS=[
+ {id:'w-turtle',sex:'f',sty:'turtle',name:'Ribbed Turtleneck',price:39,col:'#17181b',pat:'rib'},
+ {id:'w-tank',sex:'f',sty:'tank',name:'Ribbed Tank Top',price:25,col:'#efe6d6',pat:'rib'},
+ {id:'w-tee',sex:'f',sty:'tee',name:'Boxy Cotton Tee',price:25,col:'#f4f3ef',pat:'solid'},
+ {id:'w-sweater',sex:'f',sty:'sweater',name:'Chunky Knit Sweater',price:59,col:'#8e2a2a',pat:'knit'},
+ {id:'w-wide',sex:'f',sty:'wideleg',name:'High-Rise Wide Jeans',price:69,col:'#7a5a47',pat:'denim',jeans:1},
+ {id:'w-skirt',sex:'f',sty:'skirt',name:'A-line Midi Skirt',price:55,col:'#7d1f22',pat:'wool'},
+ {id:'w-shorts',sex:'f',sty:'shorts',name:'Tailored Shorts',price:39,col:'#8b1e23',pat:'wool'},
+ {id:'m-hoodie',sex:'m',sty:'hoodie',name:'Pinstripe Hoodie',price:75,col:'#efe9dc',pat:'pin',band:'#e08a2c',acc:'#e08a2c'},
+ {id:'m-sweater',sex:'m',sty:'sweater',name:'Ombré Knit Sweater',price:69,col:'#f3b21e',col2:'#ef5f14',pat:'ombre'},
+ {id:'m-polo',sex:'m',sty:'polo',name:'Knit Polo',price:55,col:'#15171a',acc:'#f4f4f1',pat:'pique'},
+ {id:'m-tee',sex:'m',sty:'tee',name:'Heavy Cotton Tee',price:29,col:'#6b7a4f',pat:'solid'},
+ {id:'m-jeans',sex:'m',sty:'jeans',name:'Baggy Jeans',price:79,col:'#5d7fa6',pat:'denim',jeans:1},
+ {id:'m-black',sex:'m',sty:'jeans',name:'Washed Black Jeans',price:79,col:'#34363b',pat:'denim',jeans:1},
+ {id:'m-trousers',sex:'m',sty:'trousers',name:'Wide Pleated Trousers',price:89,col:'#141518',pat:'wool'},
+ {id:'m-shorts',sex:'m',sty:'shorts',name:'Chino Shorts',price:45,col:'#c8b89a',pat:'wool'}];
+const byId=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+ITEMS.forEach(it=>{const st=STY[it.sty],b=BASE[it.sex];it.cat=st.cat;
+ it.sizes=it.jeans?(it.sex==='m'?['28','30','32','34','36']:['24','26','28','30','32']):['XS','S','M','L','XL'];
+ it.chart=it.sizes.map((_,i)=>{const g={};for(const k in st.z){const mid=(st.z[k][0]+st.z[k][1])/2;g[k]=k==='ins'?b.ins+mid:b[k][i]+mid}return g});
+ it.det=[st.d,it.jeans?'Size = waist in inches':'Model wears M',it.cat==='top'?'Machine wash at 30°':'Inseam '+(b.ins+1)+' cm'];});
+
+const SHIFT={slim:-3,regular:0,relaxed:5};
+function zonesFor(it,b,i,pref){const st=STY[it.sty],g=it.chart[i];
+ return Object.keys(st.z).map(k=>{let[lo,hi]=st.z[k];const circ=k!=='ins'&&k!=='sh';if(circ){lo+=SHIFT[pref];hi+=SHIFT[pref];lo=Math.max(k==='w'&&it.cat==='bottom'?0:-1,lo)}hi=Math.max(lo+1,hi);
+  const e=g[k]-b[k];let s=e<lo?(k==='ins'?'short':e<lo-2.5?'tight':'snug'):e>hi?(k==='ins'?'long':'loose'):'good';
+  return{k,body:b[k],g:g[k],e,lo,hi,s}})}
+function rank(it,b,pref){const W={c:3,w:2,sh:2,hp:3,ins:1.5};
+ return it.sizes.map((_,i)=>{const z=zonesFor(it,b,i,pref);let p=0;z.forEach(x=>{const miss=Math.max(x.lo-x.e,x.e-x.hi,0);p+=W[x.k]*(miss+.08*Math.abs(x.e-(x.lo+x.hi)/2));if(x.k!=='ins'&&x.e<0)p+=W[x.k]*-x.e*3});return{i,p,good:z.every(x=>x.s==='good'),z}})
+ .sort((a,b2)=>(a.good===b2.good?0:a.good?-1:1)||a.p-b2.p)}
+
+/* sample reviews: height, weight, size bought, kept */
+ITEMS.forEach(it=>{rnd=rndF(9000+it.id.length*131+it.price);it.rev=[];for(let n=0;n<320;n++){const m=it.sex==='m';const h=Math.round((m?178:166)+gauss()*(m?7:6.5));const bmi=(m?24:22.6)+gauss()*2.8;const w=Math.round(bmi*(h/100)**2);
+ const b=estimate(h,w,it.sex);for(const k in b)b[k]+=gauss()*2;const bi=rank(it,b,'regular')[0].i;let s=bi;const r=rnd();if(r<.2)s=bi+1;else if(r<.34)s=bi-1;s=Math.max(0,Math.min(it.sizes.length-1,s));
+ it.rev.push({h,w,s,kept:s===bi?rnd()<.9:rnd()<.3})}});
+
+/* ---------- state ---------- */
+const S={sex:'f',active:'w-turtle',worn:{f:{top:'w-turtle',bottom:'w-wide'},m:{top:'m-hoodie',bottom:'m-jeans'}},sel:{},adv:{},pref:'regular',plan:'pro',lang:'en',cart:[],ev:[],acc:'#195176',rad:'14px',fin:'chrome',
+ store:0,stores:['Your Store','Your Store Outlet'],langsOn:['en','it'],meas:{}};
 const log=(e,x={})=>{S.ev.push({e,t:Date.now(),...x});checkTasks(e,x)};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),2200)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),2400)};
+const PLAN_RANK={standard:0,pro:1,max:2};const has=n=>PLAN_RANK[S.plan]>=PLAN_RANK[n];
+const worn=()=>S.worn[S.sex];
+const act=()=>byId[S.active];
 
-function drawPic(p){
- const top=`<svg viewBox="0 0 200 200" aria-label="${esc(p.name)}"><ellipse cx="100" cy="186" rx="70" ry="8" fill="rgba(0,0,0,.08)"/><path d="M60 30 Q100 46 140 30 L178 58 L162 92 L146 84 L146 176 L54 176 L54 84 L38 92 L22 58 Z" fill="${p.color}"/><path d="M80 30 Q100 50 120 30" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="4"/><path d="M54 84 L54 176 L72 176 L72 90 Z" fill="rgba(0,0,0,.07)"/><line x1="54" y1="164" x2="146" y2="164" stroke="rgba(0,0,0,.12)" stroke-width="4"/></svg>`;
- const pants=`<svg viewBox="0 0 200 200" aria-label="${esc(p.name)}"><ellipse cx="100" cy="190" rx="66" ry="7" fill="rgba(0,0,0,.08)"/><path d="M58 18 L142 18 L150 184 L112 184 L100 70 L88 184 L50 184 Z" fill="${p.color}"/><rect x="58" y="18" width="84" height="12" fill="rgba(0,0,0,.15)"/><path d="M100 30 L100 66" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M66 36 Q76 48 92 38" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/></svg>`;
- $('#pic').innerHTML=p.shape==='top'?top:pants}
+function bodyNow(){const hh=+$('#h').value,ww=+$('#w').value;const known=hh>=140&&hh<=210&&ww>=40&&ww<=160;
+ const h=known?hh:S.sex==='m'?178:166,w=known?ww:S.sex==='m'?74:60;const b=estimate(h,w,S.sex);
+ if(has('pro'))for(const k in S.meas)if(S.meas[k])b[k]=S.meas[k];return{h,w,known,b}}
+function sizeOf(it){if(S.sel[it.id]!=null)return S.sel[it.id];if(S.adv[it.id])return S.adv[it.id].i;return rank(it,bodyNow().b,S.pref)[0].i}
 
-function renderProduct(){
- const p=PRODUCTS[S.prod];drawPic(p);$('#pname').textContent=p.name;$('#pprice').textContent='€'+p.price;
- $('#prods').innerHTML=PRODUCTS.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===S.prod}">${esc(q.name.split(' ').slice(-1)[0])}</button>`).join('');
- $('#det').innerHTML=p.det.map(d=>`<li>${esc(d)}</li>`).join('');renderSizes();$('#res').hidden=true;S.advice=null}
-function renderSizes(){const p=PRODUCTS[S.prod];
- $('#sizes').innerHTML=p.sizes.map((s,i)=>`<button data-s="${i}" aria-pressed="${S.size===i}">${esc(s)}${S.advice&&S.advice.i===i?'<span class="tag">Fit</span>':''}</button>`).join('');fitNow()}
-function fitState(){
- const p=PRODUCTS[S.prod];let h=170,w=S.sex==='m'?72:62,known=false;
- if(S.advice){h=S.advice.h;w=S.advice.w;known=true}else{const hh=+$('#h').value,ww=+$('#w').value;if(hh>=140&&hh<=210&&ww>=40&&ww<=160){h=hh;w=ww;known=true}}
- const b=body(h,w);const mc=+$('#mc').value,mw=+$('#mw').value,mh=+$('#mh').value;if(mc)b.c=mc;if(mw)b.w=mw;if(mh)b.hp=mh;
- if(S.sex==='f'){if(!mh)b.hp+=4;if(!mw)b.w-=3}
- const i=S.size!==null?S.size:S.advice?S.advice.i:bestIdx(p,b);
- const ease={c:p.chart.c[i]-b.c,w:p.chart.w[i]-b.w,hp:p.chart.hp[i]-b.hp};
- return{h,w,c:b.c,wa:b.w,hp:b.hp,sex:S.sex,known,size:p.sizes[i],rec:S.advice&&S.advice.i===i,garment:{shape:p.shape,color:p.color,ease}}}
-function fitNow(){const f=fitState();$('#fitTitle').textContent=`${PRODUCTS[S.prod].name.split(' ').slice(-1)[0]}, size ${f.size}${f.rec?' (our pick)':''}`;
- $('#fitSub').textContent=f.known?`Shaped to ${f.h} cm, ${f.w} kg · drag to turn`:'Sample body. Enter your height and weight to shape it to you';
+/* ---------- pictures (product photos and wardrobe icons) ---------- */
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function pic(it){const st=STY[it.sty],c=it.col,d=shade(c,-.18),l=shade(c,.25);let s='';
+ if(st.cat==='top'){const long=st.sleeve==='long',none=st.sleeve==='none';
+  const body=none?'M70 34 Q100 56 130 34 L136 60 L138 176 L62 176 L64 60 Z':'M64 30 Q100 50 136 30 L172 54 '+(long?'L184 168 L162 172 L146 84':'L162 96 L146 86')+' L146 176 L54 176 L54 86 '+(long?'L38 172 L16 168':'L38 96')+' L28 54 Z';
+  const fill=it.pat==='ombre'?'url(#og'+it.id+')':c;
+  s+=`<defs><linearGradient id="og${it.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${it.col2||c}"/></linearGradient></defs><path d="${body}" fill="${fill}" stroke="${d}" stroke-width="2"/>`;
+  if(it.pat==='pin')for(let x=62;x<146;x+=9)s+=`<line x1="${x}" y1="40" x2="${x}" y2="176" stroke="${it.acc}" stroke-opacity=".5" stroke-width="1.2"/>`;
+  if(it.pat==='rib'||it.pat==='knit')for(let x=60;x<146;x+=6)s+=`<line x1="${x}" y1="44" x2="${x}" y2="176" stroke="${d}" stroke-opacity=".35" stroke-width="1.4"/>`;
+  if(st.neck==='turtle')s+=`<rect x="80" y="10" width="40" height="30" rx="8" fill="${l}" stroke="${d}" stroke-width="2"/>`;
+  if(st.neck==='hood')s+=`<path d="M72 34 Q100 4 128 34 Q100 52 72 34Z" fill="${l}" stroke="${d}" stroke-width="2"/><line x1="92" y1="44" x2="90" y2="80" stroke="${it.acc}" stroke-width="2.5"/><line x1="108" y1="44" x2="110" y2="80" stroke="${it.acc}" stroke-width="2.5"/><path d="M74 128 L126 128 L132 158 L68 158 Z" fill="none" stroke="${d}" stroke-width="2"/>`;
+  if(st.neck==='polo')s+=`<path d="M78 30 L100 50 L122 30 L116 46 L100 56 L84 46 Z" fill="${it.acc}"/><line x1="100" y1="50" x2="100" y2="80" stroke="${it.acc}" stroke-width="3"/>`;
+  if(st.neck==='crew')s+=`<path d="M80 32 Q100 48 120 32" fill="none" stroke="${d}" stroke-width="4"/>`;
+  if(st.band)s+=`<rect x="54" y="164" width="92" height="12" fill="${it.band||d}"/>`;
+ }else if(st.skirt){s+=`<path d="M70 22 L130 22 L158 176 L42 176 Z" fill="${c}" stroke="${d}" stroke-width="2"/><rect x="70" y="22" width="60" height="12" fill="${d}"/>`}
+ else{const short=st.leg==='short',hw=st.leg==='wide'?34:26,y2=short?104:184;
+  s+=`<path d="M62 16 L138 16 L${100+12+hw+18} ${y2} L${100+6} ${y2} L100 ${short?66:70} L${100-6} ${y2} L${100-12-hw-18} ${y2} Z" fill="${c}" stroke="${d}" stroke-width="2"/><rect x="62" y="16" width="76" height="12" fill="${d}"/>`;
+  if(it.jeans)s+=`<path d="M70 34 Q80 46 94 36" fill="none" stroke="#d9a35c" stroke-width="1.5"/><path d="M130 34 Q120 46 106 36" fill="none" stroke="#d9a35c" stroke-width="1.5"/>`;
+  if(st.pleat)s+=`<line x1="84" y1="28" x2="74" y2="184" stroke="${l}" stroke-width="1.5"/><line x1="116" y1="28" x2="126" y2="184" stroke="${l}" stroke-width="1.5"/>`}
+ return`<svg viewBox="0 0 200 200" aria-hidden="true">${s}</svg>`}
+
+/* ---------- product page ---------- */
+const MZ={top:['c','w','sh'],bottom:['w','hp','ins']};
+const MLBL={c:'Chest',w:'Waist',sh:'Shoulder width',hp:'Hips',ins:'Inside leg'};
+const HOW={c:'Tape round the fullest part, under the arms.',w:'Round the narrowest part, above the belly button.',sh:'Across the back, from one shoulder tip to the other.',hp:'Round the widest part, feet together.',ins:'From the crotch down to the ankle bone.'};
+function renderWard(){const items=ITEMS.filter(x=>x.sex===S.sex),w=worn();
+ $('#ward').innerHTML=['top','bottom'].map(cat=>`<h3>${cat==='top'?'Tops · sweaters, tees, tanks':'Bottoms · trousers, jeans, skirts, shorts'}</h3><div class="wgrid">`+items.filter(x=>x.cat===cat).map(x=>`<button class="wi${x.id===S.active?' act':''}" data-item="${x.id}" aria-pressed="${w[cat]===x.id}">${w[cat]===x.id?'<span class="on">ON</span>':''}${pic(x)}<b>${esc(x.name)}</b><small>€${x.price}</small></button>`).join('')+'</div>').join('')}
+function renderProduct(){const it=act();
+ $('#pic').innerHTML=pic(it);$('#pname').textContent=it.name;$('#pprice').textContent='€'+it.price;
+ $('#det').innerHTML=it.det.map(d=>`<li>${esc(d)}</li>`).join('');
+ const mz=MZ[it.cat];$('#openMeas').textContent=`Add ${mz.map(k=>MLBL[k].toLowerCase()).join(' / ')} (optional) · how to measure`;
+ $('#measRow').innerHTML=mz.map(k=>`<label class="f">${MLBL[k]} (cm)<input type="number" data-m="${k}" inputmode="numeric" value="${S.meas[k]||''}"></label>`).join('');
+ $('#showZones').textContent=`How it fits: ${Object.keys(STY[it.sty].z).map(k=>ZN[k].toLowerCase()).join(', ')} (also on the 3D mannequin)`;
+ renderSizes();const a=S.adv[it.id];if(a)paintAdvice(a);else $('#res').hidden=true;renderWard();renderOutfit()}
+function renderSizes(){const it=act(),si=S.sel[it.id],a=S.adv[it.id];
+ $('#sizes').innerHTML=it.sizes.map((s,i)=>`<button data-s="${i}" aria-pressed="${si===i}">${esc(s)}${a&&a.i===i?'<span class="tag">Fit</span>':''}</button>`).join('');fitNow()}
+function renderOutfit(){const w=worn(),ids=[w.top,w.bottom].filter(Boolean);
+ if(!ids.length){$('#outfit').innerHTML='<h3>Your outfit</h3><p class="note">Nothing on the mannequin yet. Tap a top or a bottom.</p>';return}
+ const tot=ids.reduce((s,id)=>s+byId[id].price,0);
+ $('#outfit').innerHTML='<h3>Your outfit</h3>'+ids.map(id=>{const it=byId[id],i=sizeOf(it);return`<div class="oi"><span>${esc(it.name)} · <b>${esc(it.sizes[i])}</b>${S.adv[id]&&S.adv[id].i===i?' <span class="note">(our pick)</span>':''}</span><span>€${it.price}</span><button class="x" data-off="${it.cat}" aria-label="Take off ${esc(it.name)}">✕</button></div>`}).join('')+`<button class="go alt" id="addOutfit">Add outfit to cart · €${tot}</button>`}
+function fitNow(){const w=worn(),ids=[w.top,w.bottom].filter(Boolean),bn=bodyNow();
+ $('#fitTitle').textContent=ids.length?ids.map(id=>`${byId[id].name.split(' ').slice(-1)[0]} ${byId[id].sizes[sizeOf(byId[id])]}`).join(' + '):'Your mannequin';
+ $('#fitSub').textContent=bn.known?`Shaped to ${bn.h} cm, ${bn.w} kg · drag to turn`:'Sample body. Enter your height and weight to shape it to you';
  dispatchEvent(new Event('sr:fit'))}
-window.SR={fit:fitState};
+window.SR={fit(){const bn=bodyNow(),w=worn();
+ return{h:bn.h,w:bn.w,sex:S.sex,fin:S.fin,b:bn.b,known:bn.known,
+  garments:[w.top,w.bottom].filter(Boolean).map(id=>{const it=byId[id],i=sizeOf(it),z=zonesFor(it,bn.b,i,S.pref),st=STY[it.sty];
+   return{id,cat:it.cat,sty:it.sty,st,col:it.col,col2:it.col2,acc:it.acc,band:it.band,pat:it.pat,jeans:it.jeans,size:it.sizes[i],ease:Object.fromEntries(z.map(x=>[x.k,x.e])),status:Object.fromEntries(z.map(x=>[x.k,x.s]))}})}}};
+
+/* ---------- widget languages ---------- */
+const LANGS={en:'English',it:'Italiano',de:'Deutsch',es:'Español',fr:'Français'};
 const TR={it:{find:'Trova la tua taglia',h:'Altezza (cm)',w:'Peso (kg)',pref:'Come ti piace la vestibilità?',close:'Aderente',reg:'Regolare',rel:'Morbida',show:'Mostra la mia taglia',add:'Aggiungi al carrello'},
- de:{find:'Finde deine Größe',h:'Größe (cm)',w:'Gewicht (kg)',pref:'Wie sollen Kleider sitzen?',close:'Eng',reg:'Normal',rel:'Locker',show:'Meine Größe zeigen',add:'In den Warenkorb'}};
-const T0={};document.querySelectorAll('[data-t]').forEach(e=>T0[e.dataset.t]=e.textContent);
-function applyLang(){const d=TR[S.lang]||T0;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=d[e.dataset.t]||T0[e.dataset.t])}
-const PLAN_NOTE={standard:'Standard: size advice with the reason why. No 3D avatar, no measurements.',pro:'Pro: adds the 3D avatar try-on with a fit map, optional measurements, store colours.',max:'Max: everything in Pro, plus all widget languages (try the EN/IT/DE switch), several stores and the monthly € saved report.'};
-function applyPlan(){const std=S.plan==='standard';
- $('#vtog').hidden=std;$('#fit3d').hidden=std||$('#vtog [data-vw=photo]').getAttribute('aria-pressed')==='true';$('#pic').hidden=!$('#fit3d').hidden;
- $('#openMeas').hidden=std;if(std){$('#meas').hidden=true}
- $('#showZones').hidden=std;if(std)$('#zones').hidden=true;
- $('#lang').hidden=S.plan!=='max';if(S.plan!=='max'){S.lang='en';$('#lang').value='en'}applyLang();
- $('#pnoteTxt').textContent=PLAN_NOTE[S.plan];if(!std)fitNow()}
+ de:{find:'Finde deine Größe',h:'Größe (cm)',w:'Gewicht (kg)',pref:'Wie sollen Kleider sitzen?',close:'Eng',reg:'Normal',rel:'Locker',show:'Meine Größe zeigen',add:'In den Warenkorb'},
+ es:{find:'Encuentra tu talla',h:'Altura (cm)',w:'Peso (kg)',pref:'¿Cómo te gusta que quede la ropa?',close:'Ajustada',reg:'Normal',rel:'Holgada',show:'Ver mi talla',add:'Añadir al carrito'},
+ fr:{find:'Trouvez votre taille',h:'Taille (cm)',w:'Poids (kg)',pref:'Comment aimez-vous porter vos vêtements ?',close:'Ajusté',reg:'Normal',rel:'Ample',show:'Voir ma taille',add:'Ajouter au panier'}};
+const T0={};$$('[data-t]').forEach(e=>T0[e.dataset.t]=e.textContent);
+function allowedLangs(){return S.plan==='max'?Object.keys(LANGS):S.plan==='pro'?S.langsOn.slice(0,2):['en']}
+function applyLang(){const al=allowedLangs();if(!al.includes(S.lang))S.lang='en';
+ $('#lang').innerHTML=al.map(l=>`<option value="${l}"${l===S.lang?' selected':''}>${l.toUpperCase()}</option>`).join('');$('#lang').hidden=al.length<2;
+ const d=TR[S.lang]||T0;$$('[data-t]').forEach(e=>e.textContent=d[e.dataset.t]||T0[e.dataset.t])}
 $('#lang').addEventListener('change',e=>{S.lang=e.target.value;applyLang();log('lang',{lang:S.lang})});
 
-function advise(h,w,meas){
- const p=PRODUCTS[S.prod];const near=p.rev.filter(r=>Math.abs(r.h-h)<=5&&Math.abs(r.w-w)<=6);
- const keptBy=p.sizes.map(()=>0),boughtBy=p.sizes.map(()=>0);near.forEach(r=>{boughtBy[r.s]++;if(r.kept)keptBy[r.s]++});
- let b=body(h,w);if(meas.c)b.c=meas.c;if(meas.w)b.w=meas.w;if(meas.hp)b.hp=meas.hp;
- let i;const nk=keptBy.reduce((a,x)=>a+x,0);
- if(nk>=8&&!(meas.c||meas.w||meas.hp)){i=keptBy.indexOf(Math.max(...keptBy))}else{i=bestIdx(p,b)}
- if(S.pref==='tight'&&i>0){const k=zoneKey[p.shape];if(p.chart[k][i-1]-b[k]>=1)i--}
- if(S.pref==='loose'&&i<p.sizes.length-1){const k=zoneKey[p.shape];if(p.chart[k][i]-b[k]<9)i++}
- const share=near.length?keptBy[i]/near.length:0;const conf=near.length>=8?(share>=.55?'High':share>=.35?'Medium':'Low'):null;
- const zones=['c','w','hp'].map(k=>{const e=p.chart[k][i]-b[k];return{k,v:e<0?0:e>10?2:1}});
- return{fr:nk>=8&&!(meas.c||meas.w||meas.hp),i,size:p.sizes[i],n:near.length,kept:keptBy[i],bought:boughtBy[i],conf,zones,h,w,meas:!!(meas.c||meas.w||meas.hp)}}
+/* ---------- plans ---------- */
+const FEATS=[['standard','Height + weight widget'],['standard','Size advice with a reason'],['standard','Basic return stats'],['standard','1 language · email support'],
+ ['pro','3D try-on + fit map'],['pro','Optional measurements + guide'],['pro','Full return analytics'],['pro','Own colours · 2 languages · chat'],
+ ['max','Several stores + API'],['max','All languages'],['max','Monthly “€ saved” report'],['max','Priority support + onboarding']];
+function applyPlan(){const std=S.plan==='standard';
+ $$('#planpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plan===S.plan));
+ $('#planName').textContent={standard:'Standard €15',pro:'Pro €29',max:'Max €59'}[S.plan];
+ $('#featList').innerHTML=FEATS.map(f=>`<span class="${has(f[0])?'':'off'}">${esc(f[1])}</span>`).join('');
+ $('#vtog').hidden=std;const photo=std||$('#vtog [data-vw=photo]').getAttribute('aria-pressed')==='true';$('#fit3d').hidden=photo;$('#pic').hidden=!photo;
+ $('#wardNote').textContent=std?'Standard: tap an item to see its page and size. Trying a whole outfit on the 3D mannequin comes with Pro.':'Tap a top and a bottom to wear them together. The widget sizes the piece you tapped last.';
+ $('#openMeas').hidden=std;if(std)$('#meas').hidden=true;$('#showZones').hidden=std;if(std)$('#zl').hidden=true;
+ applyLang();renderOwnerGate();if(S.adv[S.active])paintAdvice(S.adv[S.active]);fitNow()}
 
-function showAdvice(){
- const h=+$('#h').value,w=+$('#w').value;$('#err').textContent='';
+/* ---------- advice ---------- */
+function advise(it,h,w){const bn=bodyNow(),b=bn.b,meas=has('pro')&&MZ[it.cat].some(k=>S.meas[k]);
+ const near=it.rev.filter(r=>Math.abs(r.h-h)<=5&&Math.abs(r.w-w)<=6);const kept=it.sizes.map(()=>0);near.forEach(r=>{if(r.kept)kept[r.s]++});
+ const nk=kept.reduce((a,x)=>a+x,0),R=rank(it,b,S.pref);let i,fr=false;
+ if(nk>=8&&!meas){i=kept.indexOf(Math.max(...kept));fr=true;if(S.pref==='slim'&&i>0&&R.find(r=>r.i===i-1).good)i--;if(S.pref==='relaxed'&&i<it.sizes.length-1&&R.find(r=>r.i===i+1).z.every(z=>z.s!=='tight'&&z.s!=='short'))i++}
+ else i=R[0].i;
+ const share=near.length?kept[i]/near.length:0;
+ return{i,size:it.sizes[i],fr,n:near.length,kept:kept[i],conf:near.length>=8?(share>=.5?'High':share>=.3?'Medium':'Low'):null,meas,h,w,z:zonesFor(it,b,i,S.pref),anyGood:R[0].good}}
+const SC={tight:'#d8453c',snug:'#e8a15a',good:'#3e9b6b',loose:'#4f86c6',short:'#9b6bd0',long:'#9b6bd0'};
+const SL={tight:'Tight',snug:'Snug',good:'Good fit',loose:'Loose',short:'Too short',long:'Too long'};
+function paintAdvice(a){const it=act();
+ $('#rsize').textContent=a.size;$('#rconf').textContent=a.fr?`${a.conf} confidence`:a.meas?'from your measurements and the size chart':'from the size chart';
+ $('#rwhy').innerHTML=a.fr?`<b>${a.kept} of ${a.n}</b> people about <b>${a.h} cm / ${a.w} kg</b> who bought it kept size <b>${esc(a.size)}</b>.`+(S.pref!=='regular'?` Adjusted for a ${S.pref==='slim'?'close':'relaxed'} fit.`:''):`Few reviews from people your build, so we used the size chart${a.meas?' and your measurements':''}.`;
+ const bad=a.z.filter(z=>z.s!=='good');
+ $('#rflag').hidden=a.anyGood&&!bad.length;
+ $('#rflag').innerHTML=a.anyGood?`Size ${esc(a.size)} is the most-kept size, but it is ${bad.map(z=>SL[z.s].toLowerCase()+' at the '+ZN[z.k].toLowerCase()).join(' and ')}. Check the fit below.`:`<b>Closest available size.</b> No size of this item fits every zone for your build: ${bad.map(z=>ZN[z.k].toLowerCase()+' '+SL[z.s].toLowerCase()).join(', ')}. Review the trade-off before ordering.`;
+ $('#zl').innerHTML=a.z.map(z=>`<div class="z"><b>${ZN[z.k]}</b><span><small>You ${Math.round(z.body)} cm · garment ${Math.round(z.g)} cm</small>${z.e>=0?'+':''}${z.e.toFixed(1)} cm · target ${z.lo} to ${z.hi} cm</span><span class="st" style="color:${SC[z.s]}"><i style="background:${SC[z.s]}"></i>${SL[z.s]}</span></div>`).join('');
+ $('#res').hidden=false}
+function showAdvice(){const h=+$('#h').value,w=+$('#w').value;$('#err').textContent='';
  if(!h||!w){$('#err').textContent='Please enter your height and weight.';return}
  if(h<140||h>210||w<40||w>160){$('#err').textContent='Height 140–210 cm and weight 40–160 kg, please.';return}
- const a=advise(h,w,{c:+$('#mc').value||0,w:+$('#mw').value||0,hp:+$('#mh').value||0});S.advice=a;S.size=a.i;
- $('#rsize').textContent=a.size;
- $('#rconf').textContent=a.fr?`${a.conf} confidence`:a.meas?'from your measurements and the size chart':'from the size chart';
- $('#rwhy').innerHTML=a.fr?`<b>${a.kept} of ${a.n}</b> people about <b>${h} cm / ${w} kg</b> who bought it kept size <b>${esc(a.size)}</b>.`+(S.pref!=='regular'?` Adjusted for a ${S.pref==='tight'?'close':'relaxed'} fit.`:''):`Few reviews from people your build, so we used the size chart${a.meas?' and your measurements':''}.`;
- const names={c:'Chest',w:'Waist',hp:'Hips'};
- $('#zl').innerHTML=a.zones.map(z=>`<div class="z"><span>${names[z.k]}</span><div class="scale"><span class="${z.v===0?'on':''}">Tight</span><span class="${z.v===1?'on':''}">Regular</span><span class="${z.v===2?'on':''}">Loose</span></div></div>`).join('');
- $('#res').hidden=false;$('#fb').hidden=true;renderSizes();log('result',{size:a.size,pref:S.pref,prod:PRODUCTS[S.prod].id});if(S.plan!=='standard')$('#vtog [data-vw=try]').click();
- try{localStorage.setItem('sr-hw',JSON.stringify({h,w}))}catch(e){}}
+ const it=act(),a=advise(it,h,w);S.adv[it.id]=a;S.sel[it.id]=a.i;paintAdvice(a);$('#fb').hidden=true;renderSizes();renderOutfit();
+ log('result',{size:a.size,pref:S.pref,prod:it.id,cat:it.cat});try{localStorage.setItem('sr-hw',JSON.stringify({h,w}))}catch(e){}}
 
-document.addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.dataset.v){for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b===t);for(const v of['shop','owner','test'])$('#v-'+v).hidden=v!==t.dataset.v;if(t.dataset.v==='owner')renderOwner();if(t.dataset.v==='test')renderTest();return}
- if(t.dataset.i){S.prod=+t.dataset.i;S.size=null;renderProduct();log('product',{prod:PRODUCTS[S.prod].id});return}
- if(t.dataset.s){S.size=+t.dataset.s;renderSizes();return}
- if(t.dataset.p){S.pref=t.dataset.p;for(const b of document.querySelectorAll('#pref button'))b.setAttribute('aria-pressed',b===t);log('pref',{pref:S.pref});if(S.advice)showAdvice();return}
- if(t.dataset.plan){S.plan=t.dataset.plan;for(const b of document.querySelectorAll('#planpick button'))b.setAttribute('aria-pressed',b===t);applyPlan();log('plan',{plan:S.plan});return}
- if(t.dataset.sex){S.sex=t.dataset.sex;for(const b of document.querySelectorAll('#sex button'))b.setAttribute('aria-pressed',b===t);log('avatar_sex',{sex:S.sex});fitNow();return}
- if(t.dataset.vw){for(const b of document.querySelectorAll('#vtog button'))b.setAttribute('aria-pressed',b===t);$('#pic').hidden=t.dataset.vw!=='photo';$('#fit3d').hidden=t.dataset.vw==='photo';if(t.dataset.vw==='try')log('tryon');return}
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.v){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b===t));for(const v of['shop','owner','test'])$('#v-'+v).hidden=v!==t.dataset.v;if(t.dataset.v==='owner')renderOwner();if(t.dataset.v==='test')renderTest();return}
+ if(t.dataset.plan){S.plan=t.dataset.plan;applyPlan();renderOwner();log('plan',{plan:S.plan});return}
+ if(t.dataset.item){const it=byId[t.dataset.item];S.active=it.id;if(S.plan!=='standard')worn()[it.cat]=it.id;renderProduct();log('wear',{prod:it.id,cat:it.cat});return}
+ if(t.dataset.off){worn()[t.dataset.off]=null;renderWard();renderOutfit();fitNow();return}
+ if(t.dataset.s){S.sel[S.active]=+t.dataset.s;renderSizes();renderOutfit();return}
+ if(t.dataset.p){S.pref=t.dataset.p;$$('#pref button').forEach(b=>b.setAttribute('aria-pressed',b===t));log('pref',{pref:S.pref});if(S.adv[S.active])showAdvice();else fitNow();return}
+ if(t.dataset.sex){S.sex=t.dataset.sex;$$('#gnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sex===S.sex));const w=worn();S.active=w.top||w.bottom||ITEMS.find(x=>x.sex===S.sex).id;renderProduct();log('sex',{sex:S.sex});return}
+ if(t.dataset.vw){$$('#vtog button').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#pic').hidden=t.dataset.vw!=='photo';$('#fit3d').hidden=t.dataset.vw==='photo';if(t.dataset.vw==='try')log('tryon');return}
+ if(t.dataset.fin){S.fin=t.dataset.fin;$$('#fins button').forEach(b=>b.setAttribute('aria-pressed',b===t));fitNow();return}
  if(t.dataset.f){toast('Thanks! Your answer makes the next advice better.');log('feedback',{f:t.dataset.f});$('#fb').hidden=true;return}
+ if(t.id==='addOutfit'){const w=worn(),ids=[w.top,w.bottom].filter(Boolean);ids.forEach(id=>S.cart.push({id,size:byId[id].sizes[sizeOf(byId[id])]}));$('#cart').textContent='Cart · '+S.cart.length;toast(`Added ${ids.length} item${ids.length>1?'s':''} to cart`);log('addOutfit',{n:ids.length});return}
 });
 $('#find').onclick=showAdvice;
-['#h','#w'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')showAdvice()}));
-$('#openMeas').onclick=()=>{$('#meas').hidden=false;$('#howto').showModal();log('measure_help')};
+['#h','#w'].forEach(s=>{$(s).addEventListener('keydown',e=>{if(e.key==='Enter')showAdvice()});$(s).addEventListener('change',fitNow)});
+$('#measRow').addEventListener('input',e=>{const k=e.target.dataset.m;if(k){S.meas[k]=+e.target.value||0;clearTimeout(S._m);S._m=setTimeout(fitNow,400)}});
+$('#openMeas').onclick=()=>{$('#meas').hidden=false;const mz=MZ[act().cat];$('#howSteps').innerHTML=mz.map(k=>`<div><b>${MLBL[k]}</b>${HOW[k]}</div>`).join('');$('#howto').showModal();log('measure_help')};
 $('#closeHow').onclick=()=>$('#howto').close();
-$('#showZones').onclick=()=>{const z=$('#zones');z.hidden=!z.hidden;if(!z.hidden){log('zones');const m=$('#fitMap');if(m.getAttribute('aria-pressed')!=='true')m.click()}};
-$('#add').onclick=()=>{if(!S.advice)return;S.size=S.advice.i;S.cart++;$('#cart').textContent='Cart · '+S.cart;renderSizes();$('#fb').hidden=false;toast(`Added size ${S.advice.size} to cart`);log('add',{size:S.advice.size,match:true})};
+$('#showZones').onclick=()=>{const z=$('#zl');z.hidden=!z.hidden;if(!z.hidden){log('zones');const m=$('#fitMap');if(m.getAttribute('aria-pressed')!=='true')m.click()}};
+$('#add').onclick=()=>{const it=act(),a=S.adv[it.id];if(!a)return;S.sel[it.id]=a.i;S.cart.push({id:it.id,size:a.size});$('#cart').textContent='Cart · '+S.cart.length;renderSizes();renderOutfit();$('#fb').hidden=false;toast(`Added size ${a.size} to cart`);log('add',{size:a.size})};
 try{const v=JSON.parse(localStorage.getItem('sr-hw')||'null');if(v){$('#h').value=v.h;$('#w').value=v.w}}catch(e){}
-renderProduct();
-applyPlan();
 
-/* owner */
-const SL=[{k:'orders',l:'Orders a month',min:50,max:5000,step:50,v:150,f:v=>v},
- {k:'use',l:'Shoppers who use the widget',min:5,max:80,step:5,v:30,f:v=>v+'%'},
- {k:'ret',l:'Return rate',min:10,max:60,step:1,v:35,f:v=>v+'%'},
- {k:'size',l:'Returns caused by size',min:20,max:80,step:1,v:45,f:v=>v+'%'},
- {k:'avoid',l:'Size returns avoided (to test)',min:5,max:50,step:1,v:20,f:v=>v+'%'},
- {k:'loss',l:'Loss per return',min:5,max:40,step:1,v:19,f:v=>'€'+v}];
-$('#sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="s-${s.k}">${s.l}</label><output id="o-${s.k}"></output><input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.v}"></div>`).join('');
-SL.forEach(s=>$('#s-'+s.k).addEventListener('input',renderOwner));
-function plan(o){return o<=300?['Standard',15]:o<=1500?['Pro',29]:['Max',59]}
-function renderOwner(){
- const v={};SL.forEach(s=>{v[s.k]=+$('#s-'+s.k).value;$('#o-'+s.k).textContent=s.f(v[s.k])});
- const avoided=v.orders*v.use/100*v.ret/100*v.size/100*v.avoid/100,saved=avoided*v.loss,[pn,pp]=plan(v.orders);
- $('#k1').textContent='€'+Math.round(saved).toLocaleString('en');$('#k2').textContent=avoided.toFixed(1);$('#k3').textContent=`${pn} €${pp}`;$('#k4').textContent='€'+(saved/pp).toFixed(1);
- $('#pbar').style.width=Math.min(100,saved/(pp*4)*100)+'%';
- $('#pnote').textContent=saved>=pp?`The plan pays for itself ${(saved/pp).toFixed(1)}× over.`:`Below the plan price: at these numbers the store saves less than it pays.`;
+/* ---------- store owner ---------- */
+function ownerData(){rnd=rndF(500+S.store*97);const items=ITEMS;return items.map(it=>{const orders=Math.round(40+rnd()*160),adv=Math.round(orders*(1.6+rnd())),ret=Math.round(orders*(.24+rnd()*.16)),size=Math.round(ret*(.38+rnd()*.15));return{it,orders,adv,ret,size,rate:ret/orders,withAdv:ret/orders*(.72+rnd()*.12)}})}
+function hbars(el,rows,max,fmt){$(el).innerHTML=rows.map(r=>`<div class="hb"><span>${esc(r[0])}</span><div class="bar"><i style="width:${Math.round(r[1]/max*100)}%"></i></div><span class="n">${fmt(r[1])}</span></div>`).join('')}
+function renderOwner(){const D=ownerData(),o=D.reduce((s,r)=>s+r.orders,0),re=D.reduce((s,r)=>s+r.ret,0),sz=D.reduce((s,r)=>s+r.size,0);
+ $('#ownTitle').textContent=S.stores[S.store];$('#ownStore').textContent=`Plan: ${S.plan[0].toUpperCase()+S.plan.slice(1)} · sample data`;$('#storeName').textContent=S.stores[S.store];
+ $('#r1').textContent=o.toLocaleString('en');$('#r2').textContent=re;$('#r3').textContent=Math.round(re/o*100)+'%';$('#r4').textContent=Math.round(sz/re*100)+'%';
+ const months=['Jul','Aug','Sep','Oct','Nov','Dec'];rnd=rndF(77+S.store);const tr=months.map((m,i)=>[m,Math.round(re*(.85+rnd()*.3)*(i===5?.9:1))]);hbars('#rtrend',tr,Math.max(...tr.map(x=>x[1])),v=>v);
+ $('#atab').innerHTML=D.map(r=>`<tr><td>${esc(r.it.name)}</td><td class="n">${r.adv}</td><td class="n">${r.orders}</td><td class="n">${r.ret}</td><td class="n">${r.size}</td><td class="n">${Math.round(r.rate*100)}%</td><td class="n">${Math.round(r.withAdv*100)}%</td></tr>`).join('');
+ const rs=[['Size or fit',45],['Looked different',23],['Ordered several sizes',19],['Changed mind',7],['Damaged',6]];hbars('#areas',rs,50,v=>v+'%');
+ const ss=[['XS / 24',9],['S / 26–28',21],['M / 28–30',31],['L / 32–34',26],['XL / 36',13]];hbars('#asizes',ss,35,v=>v+'%');
+ renderLangCfg();renderReport();renderStores();renderApi();renderSupport();renderOwnerGate()}
+function renderOwnerGate(){$$('[data-need]').forEach(el=>{const need=el.dataset.need;let lk=el.querySelector(':scope>.lock');
+ if(has(need)){if(lk)lk.remove()}else{const tgt=el.classList.contains('panel')?el:el;if(!lk){lk=document.createElement('div');lk.className='lock';tgt.style.position='relative';tgt.appendChild(lk)}
+  lk.innerHTML=`<div><b>Included in ${need==='pro'?'Pro (€29)':'Max (€59)'}</b><p class="note">Your store is on ${S.plan}. Switch the demo plan to see it.</p><button class="btn" data-plan="${need}">Switch demo to ${need==='pro'?'Pro':'Max'}</button></div>`}})}
+$('#osub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#osub button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==b.dataset.o);log('owner_'+b.dataset.o)});
+/* design */
+const ACC=['#195176','#D9822B','#3E9B6B','#7d1f22','#17181b','#6b4fbb'];
+$('#accSw').innerHTML=ACC.map(c=>`<button data-acc="${c}" aria-label="Accent ${c}" aria-pressed="${c===S.acc}" style="background:${c}"></button>`).join('');
+function setAcc(c){S.acc=c;document.documentElement.style.setProperty('--wacc',c);$$('#accSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.acc===c));log('design',{acc:c})}
+$('#accSw').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&has('pro'))setAcc(b.dataset.acc)});
+$('#accPick').addEventListener('input',e=>{if(has('pro'))setAcc(e.target.value)});
+$('#radSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!has('pro'))return;S.rad=b.dataset.rad;document.documentElement.style.setProperty('--wrad',S.rad);$$('#radSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function renderLangCfg(){const max=S.plan==='max';$('#langCfg').innerHTML=Object.entries(LANGS).map(([k,v])=>`<label class="check"><input type="checkbox" data-lg="${k}" ${k==='en'?'checked disabled':max||S.langsOn.includes(k)?'checked':''} ${max?'disabled':''}><span>${v}</span></label>`).join('');
+ $('#langNote').textContent=max?'Max: every language is on.':'Pro: English plus one language of your choice.'}
+$('#langCfg').addEventListener('change',e=>{const k=e.target.dataset.lg;if(!k)return;if(e.target.checked){S.langsOn=['en',k]}else S.langsOn=['en'];renderLangCfg();applyLang()});
+/* report */
+const SLD=[{k:'orders',l:'Orders a month',min:50,max:5000,step:50,v:150,f:v=>v},{k:'use',l:'Shoppers who use the widget',min:5,max:80,step:5,v:30,f:v=>v+'%'},{k:'ret',l:'Return rate',min:10,max:60,step:1,v:35,f:v=>v+'%'},{k:'size',l:'Returns caused by size',min:20,max:80,step:1,v:45,f:v=>v+'%'},{k:'avoid',l:'Size returns avoided (to test)',min:5,max:50,step:1,v:20,f:v=>v+'%'},{k:'loss',l:'Loss per return',min:5,max:40,step:1,v:19,f:v=>'€'+v}];
+$('#sliders').innerHTML=SLD.map(s=>`<div class="sl"><label for="s-${s.k}">${s.l}</label><output id="o-${s.k}"></output><input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.v}"></div>`).join('');
+SLD.forEach(s=>$('#s-'+s.k).addEventListener('input',renderReport));
+const planFor=o=>o<=300?['Standard',15]:o<=1500?['Pro',29]:['Max',59];
+function renderReport(){const v={};SLD.forEach(s=>{v[s.k]=+$('#s-'+s.k).value;$('#o-'+s.k).textContent=s.f(v[s.k])});
+ const av=v.orders*v.use/100*v.ret/100*v.size/100*v.avoid/100,saved=av*v.loss,[pn,pp]=planFor(v.orders);
+ $('#k1').textContent='€'+Math.round(saved).toLocaleString('en');$('#k2').textContent=av.toFixed(1);$('#k3').textContent=`${pn} €${pp}`;$('#k4').textContent='€'+(saved/pp).toFixed(1);
+ $('#pbar').style.width=Math.min(100,saved/(pp*4)*100)+'%';$('#pnote').textContent=saved>=pp?`The plan pays for itself ${(saved/pp).toFixed(1)}× over.`:'Below the plan price: at these numbers the store saves less than it pays.';
  const c=n=>S.ev.filter(x=>x.e===n).length;
- $('#sess').innerHTML=[['Size advices shown',c('result')],['Added the advised size',c('add')],['Opened fit by zone',c('zones')],['Fit feedback given',c('feedback')]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')}
+ $('#sess').innerHTML=[['Size advices shown (this session)',c('result')],['Advised sizes added to cart',c('add')+c('addOutfit')],['Fit by zone opened',c('zones')],['Fit feedback given',c('feedback')],['Returns avoided (estimate)',av.toFixed(1)],['Money saved (estimate)','€'+Math.round(saved)]].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
+ S.report=`${S.stores[S.store]} · € saved report\nOrders: ${v.orders} · widget use ${v.use}% · return rate ${v.ret}% · size share ${v.size}% · avoided ${v.avoid}% · €${v.loss} per return\nReturns avoided: ${av.toFixed(1)} · saved €${Math.round(saved)} · plan ${pn} €${pp} · ${(saved/pp).toFixed(1)}× the price`}
+$('#copyRep').onclick=async()=>{try{await navigator.clipboard.writeText(S.report);toast('Report copied')}catch(e){toast('Copy blocked: select the table and copy by hand')}};
+/* stores and api */
+function renderStores(){$('#storeList').innerHTML=S.stores.map((s,i)=>`<div class="storerow" aria-current="${i===S.store}"><span><b>${esc(s)}</b><br><span class="note">${i===S.store?'Open now':'Widget installed'}</span></span><span class="note">${['Shopify','WooCommerce','Shopify'][i%3]}</span><button class="btn ghost" data-store="${i}">${i===S.store?'Current':'Open'}</button></div>`).join('')}
+$('#storeList').addEventListener('click',e=>{const b=e.target.closest('[data-store]');if(!b||!has('max'))return;S.store=+b.dataset.store;renderOwner();toast('Switched to '+S.stores[S.store])});
+$('#addStore').onclick=()=>{if(!has('max'))return;const n=$('#newStore').value.trim();if(!n){toast('Type a store name first');return}S.stores.push(n);$('#newStore').value='';renderStores();toast('Store added')};
+let keyShown=false;function renderApi(){$('#apiKey').value=keyShown?'sr_test_7Hc2kQ9vX4pLm8Rz':'sr_test_••••••••••••••••';
+ const it=act(),bn=bodyNow(),a=S.adv[it.id]||advise(it,bn.h,bn.w);
+ $('#apiReq').textContent=`curl -X POST https://api.smartreturns.example/v1/advice \\\n  -H "Authorization: Bearer sr_test_…" \\\n  -d '{"product_id":"${it.id}","height_cm":${bn.h},"weight_kg":${bn.w},"fit":"${S.pref}"}'`;
+ $('#apiRes').textContent=JSON.stringify({size:a.size,confidence:a.conf||'chart',reason:a.fr?`${a.kept} of ${a.n} similar buyers kept ${a.size}`:'size chart',zones:a.z.map(z=>({zone:z.k,ease_cm:+z.e.toFixed(1),status:z.s}))},null,2)}
+$('#revealKey').onclick=()=>{keyShown=!keyShown;$('#revealKey').textContent=keyShown?'Hide':'Show';renderApi()};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText($('#'+b.dataset.copy).textContent);toast('Copied')}catch(err){toast('Copy blocked: select the text and copy by hand')}});
+/* support */
+function renderSupport(){$('#prio').innerHTML=S.plan==='max'?'<span class="badge">Priority · replies within 1 hour</span>':'<span class="note">replies within 4 hours</span>';
+ if(!$('#msgs').children.length)addMsg('them','Hi! I am your Smart Returns support. Ask me about setup, size charts or billing.');
+ $('#slots').innerHTML=['Mon 14 Dec · 10:00','Tue 15 Dec · 15:30','Thu 17 Dec · 11:00'].map(s=>`<button class="btn ghost" data-slot="${s}">${s}</button>`).join('');
+ if(!$('#checklist').children.length)$('#checklist').innerHTML=['Install the widget from the app store','Import size charts','Connect product reviews','Set your colours and languages','Check the first “€ saved” report'].map((t,i)=>`<label class="check"><input type="checkbox" ${i<1?'checked':''}><span>${t}</span></label>`).join('')}
+function addMsg(who,t){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('#msgs').appendChild(d);$('#msgs').scrollTop=1e6}
+$('#chatF').addEventListener('submit',e=>{e.preventDefault();if(!has('pro'))return;const v=$('#chatIn').value.trim();if(!v)return;addMsg('me',v);$('#chatIn').value='';log('chat');
+ const q=v.toLowerCase(),r=q.includes('price')||q.includes('cost')||q.includes('much')||q.includes('bill')||q.includes('plan')?'Plans are flat per month by order volume: €15 up to 300 orders, €29 up to 1,500, €59 up to 5,000. No fee per order.':q.includes('install')||q.includes('setup')?'Open the Shopify App Store, search “Smart Returns”, press Install. The widget appears on product pages within a minute.':q.includes('size')||q.includes('chart')?'Upload your size chart as a CSV, or let us read sizes from your reviews. You can check every product under Full analytics.':'Thanks! A person from the team will reply here shortly (demo answer).';
+ setTimeout(()=>addMsg('them',r),S.plan==='max'?400:900)});
+$('#supSend').onclick=()=>{const m=$('#supMail').value.trim(),t=$('#supMsg').value.trim();if(!m||!t){$('#supOk').textContent='Add your email and a message.';return}$('#supOk').textContent='Demo: your message is saved here, nothing was sent. In the real product it goes to support@ and you get a reply within 1 working day.';$('#supMsg').value='';log('email')};
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b||!has('max'))return;$('#slotOk').textContent=`Booked (demo): ${b.dataset.slot} with your account manager.`;log('onboard')});
 
-/* test session */
+/* ---------- test session ---------- */
 const TASKS=[
- {txt:'Find your size for the sweater using only height and weight.',ev:'result',ok:x=>x.prod==='sweater'},
+ {txt:'Pick a top and find your size using only height and weight.',ev:'result',ok:x=>x.cat==='top'},
  {txt:'Tell me in your words why the widget picked that size.',ev:null},
- {txt:'Check how the sweater would fit at the waist.',ev:'zones'},
- {txt:'Change to a relaxed fit and see if the size changes.',ev:'pref',ok:x=>x.pref==='loose'},
- {txt:'Add the advised size to the cart.',ev:'add'},
- {txt:'Switch to the jeans and get a size there too.',ev:'result',ok:x=>x.prod==='jeans'}];
+ {txt:'Check how the top fits at the shoulders and chest.',ev:'zones'},
+ {txt:'Change to a relaxed fit and see if the size changes.',ev:'pref',ok:x=>x.pref==='relaxed'},
+ {txt:'Put on trousers, jeans or a skirt as well, and get that size too.',ev:'result',ok:x=>x.cat==='bottom'},
+ {txt:'Add the whole outfit to the cart.',ev:'addOutfit'}];
 let T;const freshT=()=>({id:'',tasks:TASKS.map(()=>({st:'todo',t0:0,ms:0})),ease:0,trust:0,notes:''});T=freshT();
-function load(){try{return JSON.parse(localStorage.getItem('sr-tests')||'[]')}catch(e){return[]}}
-function store(a){try{localStorage.setItem('sr-tests',JSON.stringify(a))}catch(e){toast('Could not save in this browser: copy results now.')}}
+function load(){try{return JSON.parse(localStorage.getItem('sr-tests2')||'[]')}catch(e){return[]}}
+function store(a){try{localStorage.setItem('sr-tests2',JSON.stringify(a))}catch(e){toast('Could not save in this browser: copy results now.')}}
 function checkTasks(e,x){if(!T)return;TASKS.forEach((k,i)=>{const s=T.tasks[i];if(s.st==='run'&&k.ev===e&&(!k.ok||k.ok(x))){s.st='done';s.ms=Date.now()-s.t0;renderTest();toast(`Task ${i+1} done`)}})}
 function renderTest(){
  $('#tasks').innerHTML=TASKS.map((k,i)=>{const s=T.tasks[i];return`<div class="task ${s.st==='done'?'done':s.st==='fail'?'fail':''}"><div class="num">${i+1}</div><div>${esc(k.txt)}<div class="t">${s.st==='run'?'running…':s.st==='done'?'done in '+(s.ms/1000).toFixed(0)+' s':s.st==='fail'?'gave up after '+(s.ms/1000).toFixed(0)+' s':k.ev?'ticks itself':'moderator marks it'}</div></div><div class="btns"><button data-ts="${i}">${s.st==='run'?'Restart':'Start'}</button>${k.ev?'':`<button data-td="${i}">Done</button>`}<button data-tf="${i}">Gave up</button></div></div>`}).join('');
@@ -434,6 +673,8 @@ $('#saveT').onclick=()=>{T.id=$('#tid').value.trim();T.notes=$('#notes').value.t
 $('#newT').onclick=()=>{T=freshT();$('#tid').value='';$('#notes').value='';renderTest()};
 $('#copyAll').onclick=async()=>{const a=load();const rows=[['tester',...TASKS.map((_,i)=>'task'+(i+1)+'_s'),'ease','trust','notes']].concat(a.map(r=>[r.id,...r.tasks.map(t=>t.st==='done'?(t.ms/1000).toFixed(0):t.st),r.ease,r.trust,(r.notes||'').replace(/\t|\n/g,' ')]));
  try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));toast('Copied: paste into the team sheet')}catch(err){toast('Copy blocked: select the table and copy by hand')}};
+
+renderProduct();applyPlan();renderOwner();
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -442,42 +683,37 @@ import * as THREE from 'three';
 import {MarchingCubes} from 'three/addons/objects/MarchingCubes.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-const R = 116; // grid resolution per axis
-const host = document.getElementById('fit3d');
-const stage = document.getElementById('fitStage');
-const busy = document.getElementById('fitBusy');
+const R = 112;
+const host = document.getElementById('fit3d'), stage = document.getElementById('fitStage'), busy = document.getElementById('fitBusy');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- renderer and scene ---------- */
+/* ---------- renderer, studio lights ---------- */
 const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.0;
 stage.appendChild(renderer.domElement);
-
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-const key = new THREE.DirectionalLight(0xffffff, 1.6);
-key.position.set(1.4, 3.2, 2.2);
-scene.add(key);
-const rim = new THREE.DirectionalLight(0xbcd6ff, 0.7); rim.position.set(-2, 2, -2.5); scene.add(rim);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(1.2, 3.4, 2.4); scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8f5, 0.45); fill.position.set(-2.2, 1.6, 1.4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(-1.5, 2.5, -2.8); scene.add(rim);
 const blob = document.createElement('canvas'); blob.width = blob.height = 128;
-{ const g = blob.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.38)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.5), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(blob), transparent: true, depthWrite: false}));
+{ const g = blob.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.42)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(blob), transparent: true, depthWrite: false}));
 floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; scene.add(floor);
+const camera = new THREE.PerspectiveCamera(25, 1, 0.1, 20);
+const turn = new THREE.Group(), life = new THREE.Group(); turn.add(life); scene.add(turn);
 
-const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
-const turn = new THREE.Group(); // user rotation
-const life = new THREE.Group(); // breathing and sway, pivot at the feet
-turn.add(life); scene.add(turn);
-
-const skinMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.6, sheen: 0.4, sheenColor: new THREE.Color(0xffd9c8)});
-const clothMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.92, sheen: 1, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xffffff)});
-const bodyMC = new MarchingCubes(R, skinMat, false, true, 160000);
-const clothMC = new MarchingCubes(R, clothMat, false, true, 160000);
-for (const m of [bodyMC, clothMC]) { m.isolation = 0; m.frustumCulled = false; life.add(m); }
+const bodyMat = new THREE.MeshPhysicalMaterial({vertexColors: true});
+const topMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.92, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x9a9a9a)});
+const botMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.92, sheen: 0.3, sheenRoughness: 0.7, sheenColor: new THREE.Color(0x9a9a9a)});
+const bodyMC = new MarchingCubes(R, bodyMat, false, true, 200000);
+const topMC = new MarchingCubes(R, topMat, false, true, 200000);
+const botMC = new MarchingCubes(R, botMat, false, true, 200000);
+for (const m of [bodyMC, topMC, botMC]) { m.isolation = 0; m.frustumCulled = false; life.add(m); }
 
 /* ---------- signed-distance helpers (metres) ---------- */
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
@@ -500,235 +736,383 @@ function ellipsoid(px, py, pz, P) {
   const k0 = Math.hypot(x / rx, y / ry, z / rz), k1 = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz));
   return k1 ? k0 * (k0 - 1) / k1 : -Math.min(rx, ry, rz);
 }
-const ell = (G, r) => G / (Math.PI * (3 * (1 + r) - Math.sqrt((3 + r) * (1 + 3 * r)))); // half-width from girth
-
-/* parts: 1 torso 2 shoulder 3 upper arm 4 forearm 5 hand 6 neck 7 head 8 hair 9 leg 10 foot */
-function buildBody(o) {
-  const H = o.h / 100, s = H / 1.75, F = o.sex === 'f';
-  const f = Math.max(0.8, Math.min(1.7, Math.sqrt(o.w / (H * H) / 22)));
-  const C = o.c / 100, W = o.wa / 100, P = o.hp / 100;
-  const cr = F ? 0.74 : 0.70, cA = ell(F ? C * 0.92 : C, cr), cB = cA * cr;
-  const wA = ell(W, 0.78), wB = wA * 0.78, pA = ell(P, 0.74), pB = pA * 0.74;
-  const sx = (F ? 0.1 : 0.117) * H + (f - 1) * 0.035;
-  const L = [
-    [0.462 * H, pA * 0.8, pB * 0.88, -0.004], [0.53 * H, pA, pB, -0.012], [0.62 * H, wA, wB, 0.002],
-    [0.69 * H, (wA + cA) / 2, (wB + cB) / 2, 0.006], [0.725 * H, cA, cB, 0.008],
-    [0.762 * H, Math.max(cA * 0.97, sx * 0.9), cB * 0.94, 0.002], [0.8 * H, sx * 0.84, cB * 0.74, -0.008],
-    [0.826 * H, 0.06 * s * f, 0.055 * s * f, -0.01]];
-  const prims = [];
-  const add = (t, part, k, P, bb) => prims.push({t, part, k, P, bb});
-  const rc = (part, k, P) => { const m = Math.max(P[6], P[7]); add(0, part, k, P, [Math.min(P[0], P[3]) - m, Math.max(P[0], P[3]) + m, Math.min(P[1], P[4]) - m, Math.max(P[1], P[4]) + m, Math.min(P[2], P[5]) - m, Math.max(P[2], P[5]) + m]); };
-  const el = (part, k, P, cut) => { add(1, part, k, P, [P[0] - P[3], P[0] + P[3], P[1] - P[4], P[1] + P[4], P[2] - P[5], P[2] + P[5]]); if (cut) prims[prims.length - 1].cut = cut; };
-  const both = (fn) => { fn(1); fn(-1); };
-  // torso as a loft of ellipses
-  const amax = Math.max(...L.map(l => l[1])), bmax = Math.max(...L.map(l => l[2]));
-  add(2, 1, 0.03, L, [-amax, amax, L[0][0] - 0.02, L[L.length - 1][0] + 0.02, -bmax - 0.02, bmax + 0.02]);
-  // glutes, bust, shoulders
-  both(sg => el(1, 0.045, [sg * 0.068 * s * Math.sqrt(P / 0.96), 0.512 * H, -pB * 0.5, 0.082 * s * f, 0.088 * s, 0.074 * s * f]));
-  if (F) both(sg => el(1, 0.035, [sg * 0.08 * s, 0.712 * H, cB * 0.62, 0.068 * s * f, 0.062 * s * f, 0.058 * s * f]));
-  both(sg => rc(2, 0.045, [0, 0.818 * H, -0.014, sg * sx * 0.9, 0.786 * H, -0.01, 0.056 * s * f, 0.046 * s * f]));
-  // arms in a relaxed A-pose
-  both(sg => {
-    const a = 0.2, a2 = 0.13, S = [sg * sx, 0.79 * H, -0.004];
-    const E = [S[0] + sg * Math.sin(a) * 0.186 * H, S[1] - Math.cos(a) * 0.186 * H, -0.014];
-    const Wr = [E[0] + sg * Math.sin(a2) * 0.15 * H, E[1] - Math.cos(a2) * 0.15 * H, 0.02];
-    el(3, 0.03, [S[0] + sg * 0.008, S[1] - 0.01, S[2], 0.052 * s * f, 0.06 * s, 0.052 * s * f]);
-    rc(3, 0.025, [...S, ...E, 0.045 * s * f, 0.034 * s * Math.sqrt(f)]);
-    rc(4, 0.02, [...E, ...Wr, 0.036 * s * Math.sqrt(f), 0.024 * s]);
-    el(4, 0.03, [E[0] + sg * 0.012, E[1] - 0.05 * s, E[2] + 0.004, 0.036 * s * f, 0.06 * s, 0.036 * s * f]);
-    el(5, 0.018, [Wr[0] + sg * Math.sin(a2) * 0.05 * s, Wr[1] - 0.055 * s, Wr[2] + 0.008, 0.021 * s, 0.058 * s, 0.038 * s]);
-  });
-  // neck, head, face, hair
-  rc(6, 0.03, [0, 0.8 * H, -0.014, 0, 0.878 * H, -0.004, 0.054 * s * Math.sqrt(f), 0.047 * s]);
-  el(7, 0.03, [0, 0.938 * H, 0.008, 0.075 * s, 0.112 * s, 0.095 * s]);
-  el(7, 0.03, [0, 0.902 * H, 0.03 * s, 0.057 * s, 0.052 * s, 0.064 * s]);
-  el(7, 0.012, [0, 0.936 * H, 0.098 * s, 0.012 * s, 0.024 * s, 0.02 * s]);
-  both(sg => el(7, 0.01, [sg * 0.074 * s, 0.938 * H, 0.0, 0.013 * s, 0.03 * s, 0.02 * s]));
-  const hairCut = (px, py, pz) => (0.923 * H + (F ? 0.9 : 0.55) * (pz - 0.045 * s)) - py;
-  el(8, 0.012, F ? [0, 0.948 * H, -0.006, 0.087 * s, 0.112 * s, 0.106 * s] : [0, 0.952 * H, -0.006, 0.081 * s, 0.1 * s, 0.1 * s], hairCut);
-  if (F) el(8, 0.03, [0, 0.95 * H, -0.105 * s, 0.045 * s, 0.045 * s, 0.04 * s]);
-  // legs and feet
-  both(sg => {
-    const hx = sg * Math.max(0.085 * s, pA * 0.48), kx = sg * (0.088 * s + (f - 1) * 0.02), ax = sg * (0.082 * s + (f - 1) * 0.01);
-    rc(9, 0.06, [hx, 0.475 * H, -0.006, kx, 0.285 * H, 0.008, P * 0.1 * f, 0.058 * s * f]);
-    el(9, 0.05, [hx * 0.97, 0.4 * H, 0.004, 0.075 * s * f, 0.11 * s, 0.078 * s * f]);
-    rc(9, 0.03, [kx, 0.285 * H, 0.008, ax, 0.05 * H, -0.006, 0.053 * s * f, 0.034 * s]);
-    el(9, 0.045, [kx * 0.98, 0.215 * H, -0.022 * s, 0.056 * s * f, 0.09 * s, 0.056 * s * f]);
-    rc(10, 0.02, [ax, 0.034 * H, -0.024 * s, ax * 1.1, 0.02 * H, 0.15 * s, 0.037 * s, 0.024 * s]);
-  });
-  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-  for (const p of prims) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.bb[i * 2]); hi[i] = Math.max(hi[i], p.bb[i * 2 + 1]); }
-  const hx = Math.max(-lo[0], hi[0]) + 0.06, cy = (lo[1] + hi[1]) / 2, hy = (hi[1] - lo[1]) / 2 + 0.06, cz = (lo[2] + hi[2]) / 2, hz = (hi[2] - lo[2]) / 2 + 0.06;
-  return {prims, H, s, f, F, L, box: {hx, cy, hy, cz, hz}, lv: {chest: 0.725 * H, waist: 0.62 * H, hip: 0.53 * H, hem: 0.49 * H, ankle: 0.055 * H, neck: 0.83 * H}};
-}
-
-function torso(px, py, pz, L) {
+const ell = (G, r) => G / (Math.PI * (3 * (1 + r) - Math.sqrt((3 + r) * (1 + 3 * r))));
+function ringAt(L, py) {
   let i = 0; const n = L.length;
   const yy = Math.max(L[0][0], Math.min(L[n - 1][0], py));
   while (i < n - 2 && yy > L[i + 1][0]) i++;
   const t = (yy - L[i][0]) / (L[i + 1][0] - L[i][0]);
   const p0 = L[Math.max(0, i - 1)], p1 = L[i], p2 = L[i + 1], p3 = L[Math.min(n - 1, i + 2)];
-  const cr = j => { const v = 0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t * t * t); return v; };
-  const a = Math.max(0.02, cr(1)), b = Math.max(0.02, cr(2)), zc = cr(3);
+  const cr = j => 0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t * t * t);
+  return [Math.max(0.02, cr(1)), Math.max(0.02, cr(2)), cr(3)];
+}
+function loft(px, py, pz, L) {
+  const [a, b, zc] = ringAt(L, py);
   const d = (Math.hypot(px / a, (pz - zc) / b) - 1) * Math.min(a, b);
-  return Math.max(d, L[0][0] - py, py - L[n - 1][0]);
+  return Math.max(d, L[0][0] - py, py - L[L.length - 1][0]);
 }
 
-/* ---------- sample the body into a grid ---------- */
+/* ---------- mannequin ---------- */
+/* parts: 1 torso 2 shoulder 3 upper arm 4 forearm 5 hand 6 neck 7 head 9 leg 10 foot */
+function buildBody(o) {
+  const H = o.h / 100, s = H / 1.75, F = o.sex === 'f';
+  const f = Math.max(0.82, Math.min(1.65, Math.sqrt(o.w / (H * H) / 22)));
+  const C = o.b.c / 100, W = o.b.w / 100, P = o.b.hp / 100, SH = o.b.sh / 100;
+  const cr = F ? 0.74 : 0.70, cA = ell(F ? C * 0.92 : C, cr), cB = cA * cr;
+  const wA = ell(W, 0.78), wB = wA * 0.78, pA = ell(P, 0.74), pB = pA * 0.74;
+  const sx = SH * 0.47;
+  const L = [
+    [0.462 * H, pA * 0.8, pB * 0.88, -0.004], [0.53 * H, pA, pB, -0.012], [0.62 * H, wA, wB, 0.002],
+    [0.69 * H, (wA + cA) / 2, (wB + cB) / 2, 0.006], [0.725 * H, cA, cB, 0.008],
+    [0.762 * H, Math.max(cA * 0.97, sx * 0.88), cB * 0.94, 0.002], [0.8 * H, sx * 0.82, cB * 0.72, -0.008],
+    [0.826 * H, 0.058 * s * f, 0.054 * s * f, -0.01]];
+  const prims = [], J = {L, sx, H, s, f, F, pA, pB, wA, wB, cA, cB};
+  const add = (t, part, k, P, bb) => prims.push({t, part, k, P, bb});
+  const rc = (part, k, P) => { const m = Math.max(P[6], P[7]); add(0, part, k, P, [Math.min(P[0], P[3]) - m, Math.max(P[0], P[3]) + m, Math.min(P[1], P[4]) - m, Math.max(P[1], P[4]) + m, Math.min(P[2], P[5]) - m, Math.max(P[2], P[5]) + m]); };
+  const el = (part, k, P) => add(1, part, k, P, [P[0] - P[3], P[0] + P[3], P[1] - P[4], P[1] + P[4], P[2] - P[5], P[2] + P[5]]);
+  const both = fn => { fn(1); fn(-1); };
+  const amax = Math.max(...L.map(l => l[1])), bmax = Math.max(...L.map(l => l[2]));
+  add(2, 1, 0.03, L, [-amax, amax, L[0][0] - 0.02, L[L.length - 1][0] + 0.02, -bmax - 0.02, bmax + 0.02]);
+  both(sg => el(1, 0.045, [sg * 0.068 * s * Math.sqrt(P / 0.96), 0.512 * H, -pB * 0.5, 0.082 * s * f, 0.088 * s, 0.074 * s * f]));
+  if (F) both(sg => el(1, 0.035, [sg * 0.08 * s, 0.712 * H, cB * 0.62, 0.068 * s * f, 0.062 * s * f, 0.058 * s * f]));
+  else both(sg => el(1, 0.05, [sg * 0.075 * s, 0.73 * H, cB * 0.55, 0.08 * s * f, 0.05 * s, 0.045 * s * f]));
+  both(sg => rc(2, 0.045, [0, 0.818 * H, -0.014, sg * sx * 0.92, 0.786 * H, -0.01, 0.054 * s * f, 0.046 * s * f]));
+  const a = 0.2, a2 = 0.13;
+  J.S = [sx, 0.79 * H, -0.004];
+  J.E = [J.S[0] + Math.sin(a) * 0.186 * H, J.S[1] - Math.cos(a) * 0.186 * H, -0.014];
+  J.Wr = [J.E[0] + Math.sin(a2) * 0.15 * H, J.E[1] - Math.cos(a2) * 0.15 * H, 0.02];
+  J.uR = 0.045 * s * f; J.fR = 0.036 * s * Math.sqrt(f); J.wR = 0.024 * s;
+  both(sg => {
+    const S = [sg * J.S[0], J.S[1], J.S[2]], E = [sg * J.E[0], J.E[1], J.E[2]], Wr = [sg * J.Wr[0], J.Wr[1], J.Wr[2]];
+    el(3, 0.03, [S[0] + sg * 0.008, S[1] - 0.01, S[2], 0.052 * s * f, 0.06 * s, 0.052 * s * f]);
+    rc(3, 0.025, [...S, ...E, J.uR, 0.034 * s * Math.sqrt(f)]);
+    rc(4, 0.02, [...E, ...Wr, J.fR, J.wR]);
+    el(4, 0.03, [E[0] + sg * 0.012, E[1] - 0.05 * s, E[2] + 0.004, 0.036 * s * f, 0.06 * s, 0.036 * s * f]);
+    el(5, 0.018, [Wr[0] + sg * Math.sin(a2) * 0.05 * s, Wr[1] - 0.055 * s, Wr[2] + 0.008, 0.021 * s, 0.058 * s, 0.038 * s]);
+    rc(5, 0.012, [Wr[0] + sg * 0.012 * s, Wr[1] - 0.02 * s, Wr[2] + 0.03 * s, Wr[0] + sg * 0.018 * s, Wr[1] - 0.06 * s, Wr[2] + 0.04 * s, 0.01 * s, 0.008 * s]);
+  });
+  J.neckR = 0.05 * s * Math.sqrt(f); J.neckZ = -0.01;
+  rc(6, 0.03, [0, 0.8 * H, -0.014, 0, 0.885 * H, -0.002, J.neckR, 0.043 * s]);
+  // mannequin egg head with a soft jaw, no face
+  el(7, 0.03, [0, 0.94 * H, 0.012, 0.072 * s, 0.112 * s, 0.09 * s]);
+  el(7, 0.035, [0, 0.9 * H, 0.03 * s, 0.05 * s, 0.05 * s, 0.058 * s]);
+  J.hipX = Math.max(0.085 * s, pA * 0.48); J.kneeX = 0.094 * s + (f - 1) * 0.02; J.ankX = 0.106 * s + (f - 1) * 0.01;
+  J.thR = P * 0.1 * f; J.knR = 0.053 * s * f;
+  both(sg => {
+    const hx = sg * J.hipX, kx = sg * J.kneeX, ax = sg * J.ankX;
+    rc(9, 0.06, [hx, 0.475 * H, -0.006, kx, 0.285 * H, 0.008, J.thR, 0.058 * s * f]);
+    el(9, 0.05, [hx * 0.97, 0.4 * H, 0.004, 0.075 * s * f, 0.11 * s, 0.078 * s * f]);
+    rc(9, 0.03, [kx, 0.285 * H, 0.008, ax, 0.05 * H, -0.006, J.knR, 0.034 * s]);
+    el(9, 0.045, [kx * 0.98, 0.215 * H, -0.022 * s, 0.056 * s * f, 0.09 * s, 0.056 * s * f]);
+    el(10, 0.02, [ax * 1.03, 0.035 * H, 0.03 * s, 0.032 * s, 0.03 * s, 0.1 * s]);
+  });
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (const p of prims) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.bb[i * 2]); hi[i] = Math.max(hi[i], p.bb[i * 2 + 1]); }
+  lo[1] = Math.max(lo[1], -0.01);
+  const hx = Math.max(-lo[0], hi[0], 0.3 * s) + 0.07, cy = (lo[1] + hi[1]) / 2, hy = (hi[1] - lo[1]) / 2 + 0.05, cz = (lo[2] + hi[2]) / 2, hz = (hi[2] - lo[2]) / 2 + 0.09;
+  return {prims, H, s, f, F, J, box: {hx, cy, hy, cz, hz}};
+}
+
 let B = null, SD = null, PART = null;
 function sampleBody(b) {
   const N = R * R * R; SD = new Float32Array(N); PART = new Uint8Array(N);
-  const {hx, cy, hy, cz, hz} = b.box, half = R / 2, M = 0.05;
-  const prims = b.prims;
+  const {hx, cy, hy, cz, hz} = b.box, half = R / 2, M = 0.05, prims = b.prims;
   for (let k = 0; k < R; k++) {
     const pz = cz + (k - half) / half * hz;
     for (let j = 0; j < R; j++) {
       const py = cy + (j - half) / half * hy;
       for (let i = 0; i <= half; i++) {
-        const px = (i - half) / half * hx; // left half, mirrored below
+        const px = (i - half) / half * hx;
         let d = 1e9, best = 1e9, part = 0;
         for (let q = 0; q < prims.length; q++) {
           const p = prims[q], bb = p.bb;
           if (px < bb[0] - M || px > bb[1] + M || py < bb[2] - M || py > bb[3] + M || pz < bb[4] - M || pz > bb[5] + M) continue;
-          let v = p.t === 0 ? roundCone(px, py, pz, p.P) : p.t === 1 ? ellipsoid(px, py, pz, p.P) : torso(px, py, pz, p.P);
-          if (p.cut) v = Math.max(v, p.cut(px, py, pz));
+          const v = p.t === 0 ? roundCone(px, py, pz, p.P) : p.t === 1 ? ellipsoid(px, py, pz, p.P) : loft(px, py, pz, p.P);
           if (v < best) { best = v; part = p.part; }
           d = d === 1e9 ? v : smin(d, v, p.k);
         }
-        const q1 = i + j * R + k * R * R, q2 = (R - i) + j * R + k * R * R;
         const v = d === 1e9 ? M : Math.max(-M, Math.min(M, d));
-        SD[q1] = v; PART[q1] = part;
-        if (R - i < R) { SD[q2] = v; PART[q2] = part; }
+        const q1 = i + j * R + k * R * R; SD[q1] = v; PART[q1] = part;
+        if (i > 0 && R - i < R) { const q2 = (R - i) + j * R + k * R * R; SD[q2] = v; PART[q2] = part; }
       }
     }
   }
 }
 
-const SKIN = {light: '#f1cfb6', medium: '#d6a280', tan: '#b07a55', deep: '#6e4630'};
-let skinTone = 'medium';
-const HAIR = new THREE.Color('#2c1f17'), SHOE = new THREE.Color('#25282d'), BASE = new THREE.Color('#3d434c');
+const FIN = {
+  chrome: {c: '#cfd3d8', metal: 1, rough: 0.13, cc: 0},
+  black: {c: '#0d0e11', metal: 0, rough: 0.12, cc: 1},
+  white: {c: '#ecebe7', metal: 0, rough: 0.48, cc: 0.2},
+  light: {c: '#efcdb4', metal: 0, rough: 0.5, cc: 0.1, skin: 1},
+  medium: {c: '#cf9b78', metal: 0, rough: 0.5, cc: 0.1, skin: 1},
+  deep: {c: '#6b442e', metal: 0, rough: 0.45, cc: 0.15, skin: 1}};
+let fin = 'chrome';
 function paintBody() {
-  const sk = new THREE.Color(SKIN[skinTone]).convertSRGBToLinear(), hc = HAIR.clone().convertSRGBToLinear(), sh = SHOE.clone().convertSRGBToLinear();
-  const ba = BASE.clone().convertSRGBToLinear(), H = B.H, {cy, hy} = B.box, half = R / 2;
-  const pal = bodyMC.palette, N = R * R * R;
+  const F = FIN[fin], bc = new THREE.Color(F.c).convertSRGBToLinear(), shoe = new THREE.Color('#ecebe5').convertSRGBToLinear(), sole = new THREE.Color('#c9c6bd').convertSRGBToLinear();
+  bodyMat.metalness = F.metal; bodyMat.roughness = F.rough; bodyMat.clearcoat = F.cc; bodyMat.clearcoatRoughness = 0.08;
+  bodyMat.sheen = F.skin ? 0.35 : 0; bodyMat.sheenColor = new THREE.Color(0xffd9c8); bodyMat.needsUpdate = true;
+  const pal = bodyMC.palette, N = R * R * R, {cy, hy} = B.box, half = R / 2, H = B.H;
   for (let q = 0; q < N; q++) {
-    const p = PART[q], py = cy + ((Math.floor(q / R) % R) - half) / half * hy;
-    const base = (p === 1 && py < 0.585 * H) || (p === 9 && py > 0.37 * H) || (B.F && p === 1 && py > 0.67 * H && py < 0.75 * H);
-    const c = p === 8 ? hc : p === 10 ? sh : base ? ba : sk;
+    const p = PART[q];
+    let c = bc;
+    if (p === 10) { const py = cy + ((Math.floor(q / R) % R) - half) / half * hy; c = py < 0.012 * H ? sole : shoe; }
     pal[q * 3] = c.r; pal[q * 3 + 1] = c.g; pal[q * 3 + 2] = c.b;
     bodyMC.field[q] = -SD[q];
   }
   bodyMC.normal_cache.fill(0); bodyMC.update();
 }
 
-/* ---------- garment: the body surface pushed out by the ease of the chosen size ---------- */
-const FITC = {tight: new THREE.Color('#d8453c'), snug: new THREE.Color('#e8a15a'), good: new THREE.Color('#3e9b6b'), loose: new THREE.Color('#4f86c6')};
-function easeColor(e) { return e < 0 ? FITC.tight : e < 3 ? FITC.snug : e <= 9 ? FITC.good : FITC.loose; }
-let G = null, showMap = false;
-function dress() {
-  const field = clothMC.field, pal = clothMC.palette, N = R * R * R;
-  if (!G || !B) { field.fill(-1); clothMC.normal_cache.fill(0); clothMC.update(); return; }
-  const {hx, cy, hy, cz, hz} = B.box, half = R / 2, lv = B.lv;
-  const base = new THREE.Color(G.color).convertSRGBToLinear();
-  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
-  const easeAt = (py, part) => {
-    const e = G.ease;
-    if (G.shape === 'top') {
-      if (part === 3 || part === 4) return Math.max(e.c * 0.45, 3);
-      if (py >= lv.chest) return e.c * 0.7;
-      if (py >= lv.waist) return lerp(e.w, e.c, (py - lv.waist) / (lv.chest - lv.waist));
-      return lerp(e.hp, e.w, (py - lv.hip) / (lv.waist - lv.hip));
-    }
-    if (part === 9) return lerp(e.hp * 0.45, e.hp * 0.9, (py - 0.28 * B.H) / (0.2 * B.H));
-    if (py >= lv.hip) return lerp(e.hp, e.w, (py - lv.hip) / (lv.waist - lv.hip));
-    return e.hp;
+/* ---------- garments ---------- */
+const FC = {tight: '#d8453c', snug: '#e8a15a', good: '#3e9b6b', loose: '#4f86c6', short: '#9b6bd0', long: '#9b6bd0'};
+const FCL = Object.fromEntries(Object.entries(FC).map(([k, v]) => [k, new THREE.Color(v).convertSRGBToLinear()]));
+const FAB = {jersey: [0.88, 0.35], rib: [0.8, 0.3], fleece: [0.95, 0.45], knit: [0.95, 0.4], pique: [0.78, 0.25], denim: [0.86, 0.15], wool: [0.68, 0.2]};
+const rad = e => 0.0035 + Math.max(0, e) / (2 * Math.PI) / 100 * 0.95;
+const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };
+let showMap = false;
+
+/* a garment returns {sd(px,py,pz,q) -> [dist, region], color(...)} built from the body and the size ease */
+function makeTop(g, partner) {
+  const {H, s, J} = B, st = g.st, e = g.ease, lv = {chest: 0.725 * H, waist: 0.62 * H, neck: 0.8 * H};
+  const mC = e.c < 0 ? 0.0028 : rad(e.c), mW = e.w < 0 ? 0.0028 : rad(e.w), mS = e.sh == null ? mC * 0.6 : 0.003 + Math.max(0, e.sh) / 100 * 0.45;
+  const tucked = st.tuck && partner, botW = partner ? partner.waistY : 0;
+  const hemY = tucked ? botW - 0.05 : st.hem * H;
+  const mAt = py => py >= lv.chest ? mC + (mS - mC) * Math.min(1, (py - lv.chest) / (lv.neck - lv.chest)) : py >= lv.waist ? mW + (mC - mW) * (py - lv.waist) / (lv.chest - lv.waist) : mW;
+  const pm = py => { let m = mAt(py); if (partner && !tucked && py < botW + 0.03) m = Math.max(m, partner.mAt(py) + 0.006); return m; };
+  // drape loft: below the chest the garment hangs instead of following the waist
+  const ys = [hemY, 0.53 * H, 0.58 * H, 0.62 * H, 0.66 * H, 0.69 * H, 0.725 * H, 0.762 * H, (st.sleeve === 'none' ? 0.745 : 0.795) * H].filter((y, i, a) => i === 0 || y > a[0] + 0.005);
+  const cr = ringAt(J.L, lv.chest), cm = pm(lv.chest);
+  const Lg = ys.map(y => { const r = ringAt(J.L, y), m = pm(y); let a = r[0] + m, b = r[1] + m * 0.95; if (st.drape && y < lv.chest) { a = Math.max(a, (cr[0] + cm) * st.drape); b = Math.max(b, (cr[1] + cm) * st.drape * 0.97); } return [y, a, b, r[2]]; });
+  const base = {tee: 0.012, polo: 0.01, hoodie: 0.014, sweater: 0.012, turtle: 0.003, tank: 0}[g.sty];
+  const sle = {tee: 0.012, polo: 0.008, hoodie: 0.028, sweater: 0.024, turtle: 0.001, tank: 0}[g.sty] * (1 + Math.max(-0.5, Math.min(1, (e.c - (st.z.c[0] + st.z.c[1]) / 2) / 10)));
+  const arms = [];
+  for (const sg of [1, -1]) {
+    const S = [sg * J.S[0], J.S[1], J.S[2]], E = [sg * J.E[0], J.E[1], J.E[2]], W = [sg * J.Wr[0], J.Wr[1], J.Wr[2]];
+    if (st.sleeve === 'short') { const end = S.map((v, i) => v + (E[i] - v) * 0.5); arms.push({cones: [[...S, ...end, J.uR + sle + base, J.uR * 0.85 + sle + base * 0.5]], end, dir: E.map((v, i) => v - S[i]), endY: end[1]}); }
+    if (st.sleeve === 'long') { const end = E.map((v, i) => v + (W[i] - v) * 0.9); const cuff = g.st.band ? J.wR + 0.011 : J.wR + 0.007 + sle * 0.4;
+      arms.push({cones: [[...S, ...E, J.uR + sle + base, J.fR + sle + base * 0.5], [...E, ...end, J.fR + sle + base * 0.5, cuff]], end, dir: W.map((v, i) => v - E[i]), endY: end[1]}); }
+  }
+  arms.forEach(a => { const l = Math.hypot(...a.dir); a.dir = a.dir.map(v => v / l); });
+  const neckCutR = {crew: 0.017, turtle: 0.004, polo: 0.013, hood: 0.02, scoop: 0.055}[st.neck] + J.neckR;
+  const neckCutY = st.neck === 'scoop' ? 0.705 * H : 0.776 * H;
+  const zFront = y => { const r = ringAt(Lg, y); return r[2] + r[1]; };
+  const extra = [];
+  if (st.neck === 'turtle') extra.push(['rc', [0, 0.783 * H, J.neckZ - 0.004, 0, 0.872 * H, J.neckZ + 0.002, J.neckR + 0.013, J.neckR + 0.011], 'collar']);
+  if (st.neck === 'polo') { extra.push(['rc', [0, 0.79 * H, J.neckZ - 0.006, 0, 0.812 * H, J.neckZ - 0.004, J.neckR + 0.017, J.neckR + 0.015], 'collar']);
+    for (const sg of [1, -1]) extra.push(['el', [sg * 0.026 * s, 0.79 * H, zFront(0.79 * H) - 0.012, 0.026 * s, 0.018 * s, 0.005], 'collar']); }
+  if (st.neck === 'hood') { extra.push(['el', [0, 0.838 * H, J.neckZ - 0.06 * s, 0.105 * s, 0.058 * s, 0.078 * s], 'hood']);
+    for (const sg of [1, -1]) extra.push(['rc', [sg * 0.028 * s, 0.795 * H, zFront(0.78 * H) + 0.003, sg * 0.032 * s, 0.69 * H, zFront(0.69 * H) + 0.004, 0.0038, 0.0034], 'cord']); }
+  if (st.pocket) extra.push(['el', [0, 0.535 * H, zFront(0.535 * H) - 0.004, 0.12 * s, 0.052 * s, 0.011], 'pocket']);
+  if (st.sleeve === 'none') for (const sg of [1, -1]) extra.push(['rc', [sg * 0.068 * s, 0.735 * H, zFront(0.735 * H) - 0.008, sg * 0.074 * s, 0.808 * H, J.neckZ - 0.005, 0.007, 0.007], 'strap'], ['rc', [sg * 0.074 * s, 0.808 * H, J.neckZ - 0.005, sg * 0.068 * s, 0.735 * H, -ringAt(Lg, 0.735 * H)[1] + ringAt(Lg, 0.735 * H)[2] + 0.008, 0.007, 0.007], 'strap']);
+  const topY = (st.sleeve === 'none' ? 0.75 : 0.83) * H;
+  return {
+    y0: Math.min(hemY, ...arms.map(a => a.endY)) - 0.03, y1: 0.89 * H, hemY, mAt: pm,
+    sd(px, py, pz, q) {
+      const part = PART[q];
+      let dt = loft(px, py, pz, Lg);
+      if ((part === 1 || (part === 2 && st.sleeve !== 'none') || part === 6 && py < 0.79 * H) && py < topY) { const t = SD[q] - pm(py); if (t < dt) dt = t; }
+      dt = Math.max(dt, hemY - py);
+      const nc = Math.max(Math.hypot(px, (pz - J.neckZ - (st.neck === 'scoop' ? 0.035 : 0)) * 1.05) - neckCutR, neckCutY - py);
+      dt = Math.max(dt, -nc);
+      let reg = 0, d = dt;
+      for (const a of arms) {
+        let da = 1e9;
+        for (const c of a.cones) da = Math.min(da, roundCone(px, py, pz, c));
+        if ((part === 3 || part === 4) && py > a.endY) da = Math.min(da, SD[q] - Math.max(0.004, sle * 0.6));
+        da = Math.max(da, (px - a.end[0]) * a.dir[0] + (py - a.end[1]) * a.dir[1] + (pz - a.end[2]) * a.dir[2]);
+        if (da < d) reg = 2;
+        d = smin(d, da, 0.012);
+      }
+      for (const [t, P, r] of extra) { const v = t === 'rc' ? roundCone(px, py, pz, P) : ellipsoid(px, py, pz, P); if (v < d) { reg = r; } d = t === 'rc' && r === 'cord' ? Math.min(d, v) : smin(d, v, 0.01); }
+      // fabric relief: folds when loose, strain when tight
+      if (reg === 0 || reg === 2) {
+        if (e.c > 8 && py < lv.chest) d -= Math.min(0.006, (e.c - 8) * 0.0005) * (0.5 + 0.5 * Math.sin(px * 52 + pz * 31 + py * 9));
+        if (e.c < 0 && py > lv.waist) d -= 0.0012 * Math.sin(py * 150);
+        if (reg === 2 && st.sleeve === 'long' && py < J.E[1]) d -= 0.0016 * Math.sin(py * 95);
+      }
+      return [d, reg];
+    },
+    zone(py, reg) { if (reg === 2 || py > 0.77 * H) return g.status.sh || g.status.c; if (py > 0.665 * H) return g.status.c; return g.status.w; }
   };
-  const inGarment = (py, part) => G.shape === 'top'
-    ? ((part === 1 && py > lv.hem) || part === 2 || part === 3 || part === 4)
-    : ((part === 1 && py < lv.waist + 0.01) || (part === 9 && py > lv.ankle));
+}
+
+function makeBottom(g, topG) {
+  const {H, s, J} = B, st = g.st, e = g.ease;
+  const waistY = (st.hi ? (st.skirt || st.leg === 'short' ? 0.6 : 0.61) : 0.575) * H, hipY = 0.53 * H, crotchY = 0.465 * H;
+  const mW = e.w < 0 ? 0.0028 : rad(e.w) + 0.002, mH = e.hp < 0 ? 0.0028 : rad(e.hp);
+  const mAt = py => py >= hipY ? mH + (mW - mH) * Math.min(1, (py - hipY) / (waistY - hipY)) : mH;
+  const tuckTop = topG && g.tuckIn;
+  const pm = py => { let m = mAt(py); if (py > waistY - 0.035) m += 0.0018; if (tuckTop && py > topG.hemY - 0.01) m = Math.max(m, topG.mAt(py) + 0.007); return m; };
+  const legs = [];
+  let hemY = 0.04 * H;
+  if (e.ins != null) hemY = Math.max(0.006 * H, 0.04 * H - e.ins / 100 * 0.9);
+  if (st.leg === 'short') hemY = 0.355 * H;
+  const hemR = {wide: 0.088 * s, straight: 0.079 * s, short: 0.09 * s}[st.leg] * (1 + Math.max(-0.2, Math.min(0.3, ((e.hp || 0) - 10) / 40)));
+  if (!st.skirt) for (const sg of [1, -1]) {
+    const top = [sg * J.hipX * 0.9, 0.43 * H, -0.004], bot = [sg * (st.leg === 'short' ? J.hipX * 1.02 : J.ankX * 1.05 + (st.leg === 'wide' ? 0.012 : 0.004)), hemY, 0.006];
+    legs.push({c: [...top, ...bot, J.thR * 0.92 + mH * 0.8 + 0.006, Math.max(hemR, st.leg === 'short' ? J.thR * 0.92 + 0.012 : J.knR * 0.7 + 0.03)], sg});
+  }
+  let Ls = null;
+  if (st.skirt) {
+    const rw = ringAt(J.L, waistY), rh = ringAt(J.L, hipY), r4 = ringAt(J.L, 0.47 * H);
+    const ha = rh[0] + mH, hb = rh[1] + mH;
+    hemY = 0.29 * H;
+    Ls = [[hemY, ha * 1.32 + 0.03, hb * 1.5 + 0.02, rh[2]], [0.4 * H, ha * 1.15 + 0.012, hb * 1.26 + 0.01, rh[2]], [0.47 * H, Math.max(r4[0] + mH, ha * 1.03), Math.max(r4[1] + mH, hb * 1.06), rh[2]], [hipY, ha, hb, rh[2]], [waistY, rw[0] + mW, rw[1] + mW, rw[2]]];
+  }
+  return {
+    y0: Math.max(0, hemY - 0.03), y1: waistY + 0.03, waistY, mAt: pm, hemY,
+    sd(px, py, pz, q) {
+      const part = PART[q];
+      let d = 1e9, reg = 0;
+      if (part === 1 && py > crotchY - 0.03) d = SD[q] - pm(py);
+      if (Ls) d = Math.min(d, loft(px, py, pz, Ls));
+      else {
+        for (const l of legs) { let v = roundCone(px, py, pz, l.c); if (v < d) { reg = 3; } d = smin(d, v, py > 0.44 * H ? 0.02 : 0.004); }
+        if (part === 9 && py > hemY) d = Math.min(d, SD[q] - mH * 0.8);
+        if (py < 0.42 * H && st.leg !== 'short') d -= (st.pleat ? 0.004 : 0.0028) * Math.max(0, Math.sin(Math.atan2(px - Math.sign(px) * J.kneeX, pz) * 5 + py * 3)) * Math.min(1, (0.42 * H - py) / (0.2 * H));
+        if (e.ins > 3 && py < 0.08 * H) d -= 0.004 * Math.sin(py * 260);
+      }
+      if (Ls && py < 0.42 * H) d -= 0.005 * Math.max(0, Math.sin(Math.atan2(px, pz) * 7)) * (0.42 * H - py) / (0.13 * H);
+      d = Math.max(d, py - waistY, hemY - py);
+      return [d, py > waistY - 0.035 ? 'band' : reg];
+    },
+    zone(py) { if (py > hipY + 0.02) return g.status.w; if (py > 0.37 * H || !g.status.ins) return g.status.hp; return g.status.ins; }
+  };
+}
+
+function colorOf(g, px, py, pz, reg, out) {
+  const H = B.H;
+  let c = g._base;
+  if (g.pat === 'ombre') { const t = Math.max(0, Math.min(1, (0.78 * H - py) / (0.3 * H))); out[0] = g._base.r + (g._b2.r - g._base.r) * t; out[1] = g._base.g + (g._b2.g - g._base.g) * t; out[2] = g._base.b + (g._b2.b - g._base.b) * t; }
+  else { out[0] = c.r; out[1] = c.g; out[2] = c.b; }
+  const th = Math.atan2(px, pz);
+  let k = 1;
+  if (g.pat === 'rib') k *= 0.9 + 0.1 * Math.sin(th * 70 + (reg === 2 ? py * 0 : 0));
+  if (g.pat === 'knit' || g.pat === 'ombre') k *= 0.88 + 0.08 * Math.sin(th * 46) + 0.05 * Math.sin(py * 420);
+  if (g.pat === 'denim') { k *= 0.9 + 0.16 * hash(px, py, pz); if (pz > 0 && py > 0.3 * H && py < 0.46 * H) k *= 1.1; }
+  if (g.pat === 'pique' || g.pat === 'wool' || g.pat === 'solid') k *= 0.96 + 0.06 * hash(px, py, pz);
+  out[0] *= k; out[1] *= k; out[2] *= k;
+  if (g.pat === 'pin' && reg !== 'cord') { const w = Math.pow(0.5 + 0.5 * Math.cos(th * 30), 10) * 0.4; out[0] += (g._acc.r - out[0]) * w; out[1] += (g._acc.g - out[1]) * w; out[2] += (g._acc.b - out[2]) * w; }
+  if (g.cat === 'top') {
+    const bandC = g.band ? g._band : null;
+    if (g.st.band && py < g._G.hemY + 0.055 * H / 1.75 && reg !== 2) { const bc = bandC || g._dark; out[0] = bc.r; out[1] = bc.g; out[2] = bc.b; }
+    if (g.st.band && reg === 2 && py < g._cuffY + 0.05) { const bc = bandC || g._dark; out[0] = bc.r; out[1] = bc.g; out[2] = bc.b; }
+    if (reg === 'collar' && g.acc) { out[0] = g._acc.r; out[1] = g._acc.g; out[2] = g._acc.b; }
+    if (reg === 2 && g.sty === 'polo' && py < g._cuffY + 0.012) { out[0] = g._acc.r; out[1] = g._acc.g; out[2] = g._acc.b; }
+    if (reg === 'cord') { out[0] = g._acc.r; out[1] = g._acc.g; out[2] = g._acc.b; }
+    if (reg === 'pocket') { out[0] *= 0.92; out[1] *= 0.92; out[2] *= 0.92; }
+  } else {
+    if (reg === 'band') { out[0] *= 0.82; out[1] *= 0.82; out[2] *= 0.82; }
+    if (g.jeans && (Math.abs(Math.abs(th) - Math.PI / 2) < 0.05 || (Math.abs(px) < 0.005 && pz > 0 && py > 0.5 * H))) { out[0] = 0.75; out[1] = 0.45; out[2] = 0.18; }
+  }
+}
+
+let G = {top: null, bottom: null}, gsig = {top: '', bottom: ''};
+function dressOne(mc, mat, g, G2, cat) {
+  const field = mc.field, pal = mc.palette;
+  field.fill(-0.05);
+  if (!g) { mc.normal_cache.fill(0); mc.update(); return; }
+  const fb = FAB[g.st.fab] || [0.9, 0.8]; mat.roughness = fb[0]; mat.sheen = fb[1]; mat.needsUpdate = true;
+  g._base = new THREE.Color(g.col).convertSRGBToLinear(); g._b2 = new THREE.Color(g.col2 || g.col).convertSRGBToLinear();
+  g._acc = new THREE.Color(g.acc || '#ffffff').convertSRGBToLinear(); g._band = g.band ? new THREE.Color(g.band).convertSRGBToLinear() : null;
+  g._dark = g._base.clone().multiplyScalar(0.78); g._G = G2; g._cuffY = B.J.Wr[1] + (B.J.E[1] - B.J.Wr[1]) * 0.1;
+  const {hx, cy, hy, cz, hz} = B.box, half = R / 2, out = [0, 0, 0];
+  const j0 = Math.max(0, Math.floor((G2.y0 - cy) / hy * half + half)), j1 = Math.min(R - 1, Math.ceil((G2.y1 - cy) / hy * half + half));
   for (let k = 0; k < R; k++) {
     const pz = cz + (k - half) / half * hz;
-    for (let j = 0; j < R; j++) {
+    for (let j = j0; j <= j1; j++) {
       const py = cy + (j - half) / half * hy;
       for (let i = 0; i < R; i++) {
-        const q = i + j * R + k * R * R, part = PART[q];
-        if (!inGarment(py, part) || SD[q] > 0.06) { field[q] = -0.05; pal[q * 3] = base.r; pal[q * 3 + 1] = base.g; pal[q * 3 + 2] = base.b; continue; }
-        const px = (i - half) / half * hx, e = easeAt(py, part);
-        let m = 0.0055 + Math.max(0, e) / (2 * Math.PI) / 100;
-        if (e > 6) m += (e - 6) / 100 * 0.05 * (0.5 + 0.5 * Math.sin(px * 60 + pz * 38 + py * 5)); // soft folds when loose
-        if (e < 0) m = 0.004 + 0.0012 * Math.sin(py * 140); // strain lines when tight
-        field[q] = Math.max(-0.05, Math.min(0.05, -(SD[q] - m)));
-        const c = showMap ? easeColor(e) : base;
-        pal[q * 3] = c.r; pal[q * 3 + 1] = c.g; pal[q * 3 + 2] = c.b;
+        const q = i + j * R + k * R * R;
+        const px = (i - half) / half * hx;
+        const [d, reg] = G2.sd(px, py, pz, q);
+        field[q] = Math.max(-0.05, Math.min(0.05, -d));
+        if (Math.abs(d) < 0.02) {
+          if (showMap && reg !== 'cord') { const z = FCL[G2.zone(py, reg)] || FCL.good; out[0] = z.r; out[1] = z.g; out[2] = z.b; }
+          else colorOf(g, px, py, pz, reg, out);
+          pal[q * 3] = out[0]; pal[q * 3 + 1] = out[1]; pal[q * 3 + 2] = out[2];
+        }
       }
     }
   }
-  clothMC.normal_cache.fill(0); clothMC.update();
+  mc.normal_cache.fill(0); mc.update();
+}
+function dress(force) {
+  const st = window.SR.fit(), gs = st.garments;
+  const top = gs.find(x => x.cat === 'top') || null, bot = gs.find(x => x.cat === 'bottom') || null;
+  if (bot && top && top.st.tuck) bot.tuckIn = true;
+  const sig = g => g ? JSON.stringify([g.id, g.size, g.ease, g.status]) : '';
+  const sb = sig(bot) + (top ? top.id : '') + showMap, stt = sig(top) + (bot ? bot.id + bot.size : '') + showMap;
+  let botG = null, topG = null;
+  // build both shape functions (they reference each other for layering), then sample what changed
+  if (bot) { botG = makeBottom(bot, null); }
+  if (top) { topG = makeTop(top, botG); }
+  if (bot && top && top.st.tuck) botG = makeBottom(bot, topG);
+  if (force || sb !== gsig.bottom) { dressOne(botMC, botMat, bot, botG, 'bottom'); gsig.bottom = sb; }
+  if (force || stt !== gsig.top) { dressOne(topMC, topMat, top, topG, 'top'); gsig.top = stt; }
 }
 
+const shoeMat = new THREE.MeshPhysicalMaterial({color: 0xeeede8, roughness: 0.55, sheen: 0.3});
+const soleMat = new THREE.MeshStandardMaterial({color: 0xcbc7bd, roughness: 0.8});
+const shoes = new THREE.Group(); life.add(shoes);
+function buildShoes() {
+  shoes.clear(); const {H, s, J} = B;
+  for (const sg of [1, -1]) {
+    const x = sg * J.ankX * 1.04;
+    const up = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), shoeMat); up.scale.set(0.047 * s, 0.042 * s, 0.135 * s); up.position.set(x, 0.03 * H, 0.03 * s);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), shoeMat); toe.scale.set(0.045 * s, 0.033 * s, 0.06 * s); toe.position.set(x, 0.022 * H, 0.105 * s);
+    const sole = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 32), soleMat); sole.scale.set(0.05 * s, 0.022 * s, 0.145 * s); sole.position.set(x, 0.011 * s, 0.035 * s);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.038 * s, 0.008 * s, 10, 24), shoeMat); collar.rotation.x = Math.PI / 2 - 0.25; collar.position.set(x, 0.062 * H, -0.03 * s);
+    shoes.add(up, toe, sole, collar);
+  }
+}
 function place() {
   const {hx, cy, hy, cz, hz} = B.box;
-  for (const m of [bodyMC, clothMC]) { m.scale.set(hx, hy, hz); m.position.set(0, cy, cz); }
-  camera.position.set(0, B.H * 0.52, B.H * 2.95);
-  camera.lookAt(0, B.H * 0.465, 0);
+  for (const m of [bodyMC, topMC, botMC]) { m.scale.set(hx, hy, hz); m.position.set(0, cy, cz); }
+  buildShoes();
+  camera.position.set(0, B.H * 0.53, B.H * 3.05);
+  camera.lookAt(0, B.H * 0.475, 0);
   key.target.position.set(0, B.H * 0.5, 0); scene.add(key.target);
 }
 
-/* ---------- state from the product page ---------- */
 let last = '', pend = 0;
-function sync() {
-  clearTimeout(pend); pend = setTimeout(sync2, 30);
-}
+function sync() { clearTimeout(pend); pend = setTimeout(sync2, 30); }
 function sync2() {
-  const st = window.SR && window.SR.fit ? window.SR.fit() : null;
-  if (!st) return;
-  const sig = [st.h, st.w, st.c, st.wa, st.hp, st.sex].map(Math.round).join('|') + st.sex;
+  const st = window.SR && window.SR.fit ? window.SR.fit() : null; if (!st) return;
+  const sig = [st.h, st.w, st.b.c, st.b.w, st.b.hp, st.b.sh].map(Math.round).join('|') + st.sex;
   busy.hidden = false;
-  requestAnimationFrame(() => setTimeout(() => { const T0 = performance.now();
-    if (sig !== last) { B = buildBody(st); sampleBody(B); paintBody(); place(); last = sig; }
-    G = st.garment; dress(); busy.hidden = true; draw(); window.SRAvatarMs = performance.now() - T0;
+  requestAnimationFrame(() => setTimeout(() => {
+    const T0 = performance.now(); let force = false;
+    if (sig !== last) { B = buildBody(st); sampleBody(B); place(); last = sig; force = true; fin = st.fin; paintBody(); }
+    if (st.fin !== fin) { fin = st.fin; paintBody(); }
+    dress(force); busy.hidden = true; draw(); window.SRAvatarMs = performance.now() - T0;
   }, 20));
 }
 addEventListener('sr:fit', sync);
-document.getElementById('fitMap').addEventListener('click', e => { showMap = !showMap; e.currentTarget.setAttribute('aria-pressed', showMap); document.getElementById('fitLegend').hidden = !showMap; dress(); });
-document.querySelectorAll('#skins button').forEach(b => b.addEventListener('click', () => { skinTone = b.dataset.skin; document.querySelectorAll('#skins button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (B) paintBody(); }));
+document.getElementById('fitMap').addEventListener('click', e => { showMap = !showMap; e.currentTarget.setAttribute('aria-pressed', showMap); document.getElementById('fitLegend').hidden = !showMap; if (B) { dress(true); } });
 document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => { target = +b.dataset.rot * Math.PI / 180; auto = false; }));
 
-/* ---------- drag to turn, gentle idle motion ---------- */
-let target = -0.35, auto = !reduce, drag = null;
+let target = -0.3, auto = !reduce, drag = null;
 renderer.domElement.addEventListener('pointerdown', e => { drag = {x: e.clientX, r: target}; auto = false; renderer.domElement.setPointerCapture(e.pointerId); });
 renderer.domElement.addEventListener('pointermove', e => { if (drag) target = drag.r + (e.clientX - drag.x) * 0.012; });
 renderer.domElement.addEventListener('pointerup', () => drag = null);
 renderer.domElement.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') target -= 0.3; if (e.key === 'ArrowRight') target += 0.3; });
 renderer.domElement.tabIndex = 0;
-renderer.domElement.setAttribute('aria-label', 'Your 3D avatar. Drag or use arrow keys to turn it.');
-
-function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  if (!w || !h) return;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-}
+renderer.domElement.setAttribute('aria-label', '3D mannequin wearing your outfit. Drag or use arrow keys to turn it.');
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
-
-let visible = true, t0 = performance.now();
+let visible = true; const t0 = performance.now();
 new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
 function draw() {
   const t = (performance.now() - t0) / 1000;
-  if (auto) target = -0.35 + Math.sin(t * 0.35) * 0.55;
+  if (auto) target = -0.3 + Math.sin(t * 0.32) * 0.5;
   turn.rotation.y += (target - turn.rotation.y) * 0.12;
-  if (!reduce) {
-    const br = Math.sin(t * 1.5);
-    life.scale.set(1 + br * 0.004, 1 + br * 0.0015, 1 + br * 0.007);
-    life.rotation.z = Math.sin(t * 0.6) * 0.008;
-    life.rotation.x = Math.sin(t * 0.43) * 0.005;
-  }
+  if (!reduce) { const br = Math.sin(t * 1.5); life.scale.set(1 + br * 0.003, 1 + br * 0.0012, 1 + br * 0.005); life.rotation.z = Math.sin(t * 0.6) * 0.006; }
   renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(() => { if (visible && !host.hidden && B) draw(); });
 resize();
 window.SRAvatarReady = true;
 sync();
-
 </script>
 </body>
 </html>
